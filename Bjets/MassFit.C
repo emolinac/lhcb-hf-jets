@@ -588,7 +588,7 @@ void MassFit(bool isData = true, std::string variation = "nominal")
                 leg1->AddEntry("B_mass", "Data", "PE");
                 leg1->AddEntry("model", "Fit model", "L");
                 leg1->AddEntry("sig", "Signal", "L");
-                leg1->AddEntry("bkg", "Comb bkg", "L");
+                leg1->AddEntry("bkg_cheb", "Comb bkg", "L");
                 
                 if (isData)
                         leg1->AddEntry("dcbPdf", "misID bkg", "F");

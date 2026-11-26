@@ -10,6 +10,7 @@
 #include "../include/analysis-cuts.cpp"
 #include "../include/analysis-cuts.h"
 #include "../include/directories.h"
+#include "../include/names.h"
 #include "../include/TBJetsMC.h"
 #include "../include/TBJetsMC.C"
 #include "../include/utils.cpp"
@@ -19,11 +20,9 @@
 
 using namespace std;
 
-int niter_npair = 2;
+int niter_npair = 4;
 
-void ClosureTestRlJetPtHFpt(int NumEvts = -1,
-                 int NumIters = 4,  
-                 bool DoShapeClosure = false)
+void ClosureTestRlJetPtHFpt(int NumEvts = -1, int NumIters = 4, bool DoShapeClosure = false, std::string prior_variation = "nominal", std::string variation = "nominal")
 {
         gStyle->SetPaintTextFormat("3.3f");
         gROOT->ForceStyle();
@@ -42,11 +41,11 @@ void ClosureTestRlJetPtHFpt(int NumEvts = -1,
 
         /////////////////////   Get Files /////////////////////////////////
 
-        TFile *file_reco = new TFile((output_folder + "bjets_3duncorrecteddistributions_mcreco.root").c_str(), "READ"); 
-        TFile *file_data = new TFile((output_folder + "bjets_3duncorrecteddistributions_data.root").c_str(), "READ");
-        TFile *file_truth = new TFile((output_folder + "bjets_3duncorrecteddistributions_mc.root").c_str(), "READ"); 
-        TFile *file_unfold = new TFile((output_folder + "bjets_corrections.root").c_str(), "READ"); 
-
+        TFile *file_reco   = new TFile((output_folder + namef_3duncorrecteddistributions_mcreco[variation]).c_str(), "READ"); 
+        TFile *file_data   = new TFile((output_folder + namef_3duncorrecteddistributions_data[variation]).c_str(), "READ");
+        TFile *file_truth  = new TFile((output_folder + "bjets_3duncorrecteddistributions_mc.root").c_str(), "READ"); 
+        TFile *file_unfold = new TFile((output_folder + namef_corrections[prior_variation]).c_str(), "READ"); 
+        
         TFile *file_write = new TFile((output_folder + "bjets_closuretest_npairs_rljetpthfpt.root").c_str(), "RECREATE");
 
         std::cout << "############################## Unfolding 1D Jet distribution ##############################" << std::endl;

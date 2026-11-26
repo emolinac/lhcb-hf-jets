@@ -47,7 +47,7 @@ void macro_print_closure_test()
 
         TH1F* h_ct[ptbinsize];
         THStack* hs = new THStack();
-        TLegend* l = new TLegend(0.7,0.7,0.95 - gPad->GetRightMargin(),1- gPad->GetTopMargin());
+        TLegend* l = new TLegend(0.65,0.7,0.90 - gPad->GetRightMargin(),1- gPad->GetTopMargin());
 
         for (int bin = 0 ; bin < ptbinsize ; bin++) {
                 if (bin < 4)
@@ -58,7 +58,7 @@ void macro_print_closure_test()
                 set_histogram_style(h_ct[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
 
                 hs->Add(h_ct[bin], "E1 P X0");
-                l->AddEntry(h_ct[bin],Form("%.1f<p_{T,jet}<%.1f", pt_binedges[bin], pt_binedges[bin + 1]),"p");
+                l->AddEntry(h_ct[bin],Form("%.1f<p_{T,jet}<%.1f GeV", pt_binedges[bin], pt_binedges[bin + 1]),"p");
         }
 
         hs->Draw("NOSTACK");
@@ -76,7 +76,7 @@ void macro_print_closure_test()
         hs->GetYaxis()->SetTitleSize(size_ytitle_text);
         hs->GetYaxis()->SetTitleOffset(ytitle_offset);
         
-        hs->SetTitle(";#it{R_{L}};Pseudodata/Truth");
+        hs->SetTitle(";#it{R}_{L};EEC(Pseudodata/Truth)");
 
         hs->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
         hs->SetMaximum(1.5);

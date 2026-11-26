@@ -93,6 +93,20 @@ void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt)
         }
 }
 
+void apply_jet_weight_to_npairs(TH3F* h_npair, TH1F* h_purity_jet, TH1F* h_efficiency_jet)
+{
+        for (int i = 1 ; i <= h_npair->GetNbinsX(); i++) {
+                for (int j = 1 ; j <= h_npair->GetNbinsY(); j++) {
+                        for (int k = 1 ; k <= h_npair->GetNbinsZ() ; k++) {
+                                double reweight = h_purity_jet->GetBinContent(j)/h_efficiency_jet->GetBinContent(j);
+                                
+                                h_npair->SetBinContent(i, j, k, h_npair->GetBinContent(i, j, k) * reweight);
+                                h_npair->SetBinError(i, j, k, h_npair->GetBinError(i, j, k) * reweight);
+                        }
+                }
+        }
+}
+
 void apply_jet_weight_to_npairs(TH3D* h_npair, TH1F* h_purity_jet, TH1F* h_efficiency_jet)
 {
         for (int i = 1 ; i <= h_npair->GetNbinsX(); i++) {
