@@ -23,8 +23,6 @@
 #include "../include/analysis-cuts.h"
 #include "../include/directories.h"
 #include "../include/names.h"
-#include "../include/TBJetsMCReco.h"
-#include "../include/TBJetsMCReco.C"
 
 using namespace RooFit;
 

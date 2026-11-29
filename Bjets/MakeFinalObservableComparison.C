@@ -11,8 +11,6 @@
 #include "../include/analysis-cuts.h"
 #include "../include/directories.h"
 #include "../include/names.h"
-#include "../include/TBJetsMC.h"
-#include "../include/TBJetsMC.C"
 #include "../include/utils.cpp"
 #include "../include/utils.h"
 #include "../include/utils-visual.cpp"
