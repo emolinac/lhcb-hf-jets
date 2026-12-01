@@ -657,13 +657,23 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 if (jet_reconstruction_eff == 0)
                         continue;
 
+                // if (isData){
+                //         event_whf_weight  = jet_reconstruction_pur / (jet_reconstruction_eff * trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
+                //         event_wohf_weight = jet_reconstruction_pur / (jet_reconstruction_eff);
+                //         jet_weight        = 1. / (trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
+                // } else {
+                //         event_whf_weight  = jet_reconstruction_pur / jet_reconstruction_eff;
+                //         event_wohf_weight = jet_reconstruction_pur / jet_reconstruction_eff;
+                //         jet_weight   = 1.;
+                // }
+                
                 if (isData){
-                        event_whf_weight  = jet_reconstruction_pur / (jet_reconstruction_eff * trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
-                        event_wohf_weight = jet_reconstruction_pur / (jet_reconstruction_eff);
+                        event_whf_weight  = 1. / (1. * trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
+                        event_wohf_weight = 1. / (1.);
                         jet_weight        = 1. / (trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
                 } else {
-                        event_whf_weight  = jet_reconstruction_pur / jet_reconstruction_eff;
-                        event_wohf_weight = jet_reconstruction_pur / jet_reconstruction_eff;
+                        event_whf_weight  = 1.;
+                        event_wohf_weight = 1.;
                         jet_weight   = 1.;
                 }
                 
@@ -686,7 +696,7 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
 
                 if (bkg_cond) {
                         h1_jet_pt_comb->Fill(jet_pt, jet_weight * bkg_weight);
-                        h3_HFptetajetpt_comb->Fill(HFmeson.Pt(), HFmeson.Rapidity(), jet_pt, jet_weight * bkg_weight);
+                        h3_HFptetajetpt_comb->Fill(HFmeson.Pt(), jet_rap, jet_pt, jet_weight * bkg_weight);
                         
                         if (!pair_rl->empty()) {
                                 ULong_t vector_size = pair_rl->size();
@@ -741,8 +751,8 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                         // HISTS FOR ANALYSIS //
                         h1_jet_pt_uncorrected->Fill(jet_pt);
                         h1_jet_pt->Fill(jet_pt, jet_weight);
-                        h3_HFptetajetpt_uncorrected->Fill(HFmeson.Pt(), HFmeson.Rapidity(), jet_pt);
-                        h3_HFptetajetpt->Fill(HFmeson.Pt(), HFmeson.Rapidity(), jet_pt, jet_weight);
+                        h3_HFptetajetpt_uncorrected->Fill(HFmeson.Pt(), jet_rap, jet_pt);
+                        h3_HFptetajetpt->Fill(HFmeson.Pt(), jet_rap, jet_pt, jet_weight);
 
                         if (!pair_rl->empty()) {
                                 ULong_t vector_size = pair_rl->size();

@@ -49,6 +49,8 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
 
         // EEC-related 
         TH3D *h3_denom_efficiency_rl_jetpt_weight       = new TH3D("denom_efficiency_rl_jetpt_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_denom_efficiency_rl_jetpt_weight_whf   = new TH3D("denom_efficiency_rl_jetpt_weight_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_denom_efficiency_rl_jetpt_weight_wohf  = new TH3D("denom_efficiency_rl_jetpt_weight_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_denom_efficiency_rl_jetpt_weight_eqch  = new TH3D("denom_efficiency_rl_jetpt_weight_eqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_denom_efficiency_rl_jetpt_weight_neqch = new TH3D("denom_efficiency_rl_jetpt_weight_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
 
@@ -92,7 +94,7 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
 
         double WTA_true_dist, WTA_reco_dist;
 
-        vector<float> *pair_rl = 0, *pair_weight = 0, *pair_chargeprod = 0;
+        vector<float> *pair_rl = 0, *pair_weight = 0, *pair_chargeprod = 0, *pair_has_hf = 0;
 
         BTree->SetBranchAddress("WTA_true_dist", &WTA_true_dist);
         BTree->SetBranchAddress("WTA_reco_dist", &WTA_reco_dist);
@@ -100,6 +102,7 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
         BTree->SetBranchAddress("pair_rl"        , &pair_rl);
         BTree->SetBranchAddress("pair_weight"    , &pair_weight);
         BTree->SetBranchAddress("pair_chargeprod", &pair_chargeprod);
+        BTree->SetBranchAddress("pair_has_hf"    , &pair_has_hf);
         
         BTree->SetBranchAddress("jet_pt", &jet_pt);
         BTree->SetBranchAddress("jet_eta", &jet_eta);
@@ -176,7 +179,7 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
                         std::cout<<"\r"<<percentage<<"\% jets processed."<< std::flush;
                 }
 
-                if (WTA_true_dist > 0.005)
+                if (WTA_true_dist > WTA_dist_max)
                         continue;
                 
                 HFmeson.SetPxPyPzE(HF_px, HF_py, HF_pz, HF_e);
@@ -202,20 +205,19 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
                         h1_denom_efficiency_HFpt->Fill(HF_pt);
                         
                         h2_denom_efficiency_HFpteta->Fill(HFmeson.Pt(), HFmeson.Rapidity());
-                        h3_denom_efficiency_HFptetajetpt->Fill(HFmeson.Pt(), HFmeson.Rapidity(), jet_pt);
+                        h3_denom_efficiency_HFptetajetpt->Fill(HFmeson.Pt(), jet_rap, jet_pt);
                         h1_denom_efficiency_jetpt->Fill(jet_pt);
                         h2_denom_efficiency_HFptjetpt->Fill(HFmeson.Pt(), jet_pt);
                         
                         h2_denom_efficiency_HFptnTracks->Fill(HFmeson.Pt(), nTracks);
-                }
 
-                if (pt_cond && rap_cond && meas_pt_cond && meas_rap_cond && meas_is_bjet) {
                         if (!pair_rl->empty()) {
                                 ULong_t vector_size = pair_rl->size();
 
                                 float *rl_info         = pair_rl->data();
                                 float *weight_info     = pair_weight->data();
                                 float *chargeprod_info = pair_chargeprod->data();
+                                float *has_hf_info     = pair_has_hf->data();
                                 
                                 for(int vector_index = 0 ; vector_index < vector_size ; vector_index++) {
                                         h3_denom_efficiency_rl_jetpt_weight->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
@@ -226,6 +228,11 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
                                                 h3_denom_efficiency_rl_jetpt_weight_eqch->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
                                         else if (chargeprod_info[vector_index] < 0)
                                                 h3_denom_efficiency_rl_jetpt_weight_neqch->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
+
+                                        if (has_hf_info[vector_index] == 0) 
+                                                h3_denom_efficiency_rl_jetpt_weight_wohf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
+                                        else if (has_hf_info[vector_index] == 1)
+                                                h3_denom_efficiency_rl_jetpt_weight_whf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
                                 }
                         }
                 }

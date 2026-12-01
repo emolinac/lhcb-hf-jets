@@ -96,8 +96,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
 
         std::cout << "############################## Unfolding 3D Npair distribution ##############################" << std::endl;        
         TH3D* h3_rl_jetpt_weight_truth  = (TH3D*) file_truth->Get("h_npair_mc");
-        TH3D* h3_rl_jetpt_weight   = (TH3D*) file_data->Get("h3_rl_jetpt_weight");
-        
+        TH3D* h3_rl_jetpt_weight        = (TH3D*) file_data->Get("h3_rl_jetpt_weight");
         TH3D* h3_eff_rl_jetpt_weight    = (TH3D*) file_unfold->Get("efficiency_rl_jetpt_weight");
         TH3D* h3_purity_rl_jetpt_weight = (TH3D*) file_unfold->Get("purity_rl_jetpt_weight");
         

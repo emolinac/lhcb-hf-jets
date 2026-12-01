@@ -682,9 +682,6 @@ void MakeVarTreeMCReco(bool DoJESJER = false,
                                         truthmatched_pair_rl.push_back(-999);
                                         truthmatched_pair_weight.push_back(-999);
                                         truthmatched_pair_has_hf.push_back(-999);
-
-                                        if (std::abs(Tree.Jet_Dtr_TRUE_ID[h1_index])>100000 || std::abs(Tree.Jet_Dtr_TRUE_ID[h2_index])>100000)
-                                                std::cout<<"Non matched pair has spurious ID"<<std::endl;
                                 } else {
                                         truthmatched_pair_rl.push_back(true_h2.DeltaR(true_h1, true));
                                         truthmatched_pair_weight.push_back(true_h1.Pt() * true_h2.Pt() / (tr_HFjet.Pt() * tr_HFjet.Pt()));
@@ -693,9 +690,6 @@ void MakeVarTreeMCReco(bool DoJESJER = false,
                                                                          std::abs(Tree.Jet_Dtr_TRUE_ID[h2_index]) == HF_pdgcode) ? 1 : 0;
 
                                         truthmatched_pair_has_hf.push_back(is_truthmatched_hfpair);
-
-                                        if (std::abs(Tree.Jet_Dtr_TRUE_ID[h1_index])>100000 || std::abs(Tree.Jet_Dtr_TRUE_ID[h2_index])>100000)
-                                                std::cout<<"Matched pair has spurious ID"<<std::endl;
                                 }
 
                         }
@@ -746,6 +740,15 @@ void MakeVarTreeMCReco(bool DoJESJER = false,
                         }
                 } // End of MC loop
 
+                if (hasHFhadron_matched) {
+                        true_jetdtrs.push_back(PseudoJet(tr_HFmeson_injet.Px(),
+                                                         tr_HFmeson_injet.Py(),
+                                                         tr_HFmeson_injet.Pz(),
+                                                         tr_HFmeson_injet.E()));
+
+                        true_jetdtrs.back().set_user_info(new MyInfo(HF_pdgcode));
+                }
+
                 // Loop to determine hadronic pairs of the truth-matched jets
                 for (int h1_index = 0; h1_index < Tree.Jet_mcjet_nmcdtrs; h1_index++) {
                         if (std::abs(Tree.Jet_mcjet_dtrID[h1_index]) < 100)
@@ -793,15 +796,6 @@ void MakeVarTreeMCReco(bool DoJESJER = false,
                                 true_pair_has_hf.push_back(is_true_hfpair);
                         }
                 } // End of MC loop
-
-                if (hasHFhadron_matched) {
-                        true_jetdtrs.push_back(PseudoJet(tr_HFmeson_injet.Px(),
-                                                         tr_HFmeson_injet.Py(),
-                                                         tr_HFmeson_injet.Pz(),
-                                                         tr_HFmeson_injet.E()));
-
-                        true_jetdtrs.back().set_user_info(new MyInfo(HF_pdgcode));
-                }
 
                 SVTag = 0;
                 Hasbbbar = false;

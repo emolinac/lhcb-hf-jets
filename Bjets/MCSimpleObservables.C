@@ -265,11 +265,6 @@ void MCSimpleObservables(int NumEvts = -1)
 
                 if (WTA_true_dist > WTA_dist_max)
                         continue;
-
-                // // NOTE: DELETEEEEEEEEE
-                // if (!hasRecoHF)
-                //         continue;
-                // // NOTE: DELETEEEEEEEEE
                 
                 NumBJets++;
 
