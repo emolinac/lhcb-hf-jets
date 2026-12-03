@@ -54,7 +54,7 @@ void determine_eqsizebinning(int Nbins, double x_i, double x_f, double* binning)
                 binning[i] = x_i + delta*i;
 }
 
-void apply_unfolded_weights(TH3F* h_rl_jetpt_weight, TH2F* h_rl_jetpt)
+void apply_unfolded_weights(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids)
 {
         for (int i = 1 ; i <= h_rl_jetpt_weight->GetNbinsX() ; i++) {
                 for (int j = 1 ; j <= h_rl_jetpt_weight->GetNbinsY() ; j++) {
@@ -62,7 +62,8 @@ void apply_unfolded_weights(TH3F* h_rl_jetpt_weight, TH2F* h_rl_jetpt)
                         double weighted_content_err = 0;
                         
                         for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
-                                double weight = h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+                                double weight = (use_centroids) ? weight_centroids[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+
                                 weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k)*weight;
                                 weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);
                         }
@@ -73,7 +74,7 @@ void apply_unfolded_weights(TH3F* h_rl_jetpt_weight, TH2F* h_rl_jetpt)
         }
 }
 
-void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt)
+void apply_unfolded_weights_whf(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids)
 {
         for (int i = 1 ; i <= h_rl_jetpt_weight->GetNbinsX() ; i++) {
                 for (int j = 1 ; j <= h_rl_jetpt_weight->GetNbinsY() ; j++) {
@@ -81,8 +82,8 @@ void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt)
                         double weighted_content_err = 0;
                         
                         for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
-                                double weight = h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
-                                
+                                double weight = (use_centroids) ? weight_centroids_whf[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+
                                 weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k) * weight;
                                 weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);
                         }
@@ -92,6 +93,46 @@ void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt)
                 }
         }
 }
+
+void apply_unfolded_weights_wohf(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids)
+{
+        for (int i = 1 ; i <= h_rl_jetpt_weight->GetNbinsX() ; i++) {
+                for (int j = 1 ; j <= h_rl_jetpt_weight->GetNbinsY() ; j++) {
+                        double weighted_content = 0;
+                        double weighted_content_err = 0;
+                        
+                        for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
+                                double weight = (use_centroids) ? weight_centroids_wohf[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+
+                                weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k) * weight;
+                                weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);
+                        }
+
+                        h_rl_jetpt->SetBinContent(i, j, weighted_content);
+                        h_rl_jetpt->SetBinError(i, j, sqrt(weighted_content_err));
+                }
+        }
+}
+
+// void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt, bool use_centroids = false)
+// {
+//         for (int i = 1 ; i <= h_rl_jetpt_weight->GetNbinsX() ; i++) {
+//                 for (int j = 1 ; j <= h_rl_jetpt_weight->GetNbinsY() ; j++) {
+//                         double weighted_content = 0;
+//                         double weighted_content_err = 0;
+                        
+//                         for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
+//                                 double weight = (use_centroids) ? weight_centroids[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+
+//                                 weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k)*weight;
+//                                 weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);
+//                         }
+
+//                         h_rl_jetpt->SetBinContent(i, j, weighted_content);
+//                         h_rl_jetpt->SetBinError(i, j, sqrt(weighted_content_err));
+//                 }
+//         }
+// }
 
 void apply_jet_weight_to_npairs(TH3F* h_npair, TH1F* h_purity_jet, TH1F* h_efficiency_jet)
 {

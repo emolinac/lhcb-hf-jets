@@ -16,11 +16,13 @@
 
 void macro_determine_weight_binning()
 {
-        const int nbin_weight_test = 20;
+        const int nbin_weight_test = 10;
+        const double weight_abs_min = 0.0001;
+        const double weight_abs_max = 0.267;
 
         double binning_weight[nbin_weight_test + 1];
         
-        determine_log10binning(nbin_weight_test, weight_absmin, weight_absmax, binning_weight);
+        determine_log10binning(nbin_weight_test, weight_abs_min, weight_abs_max, binning_weight);
         
         // Weight
         std::cout<<"const double weight_binning[] = {weight_absmin";
@@ -30,12 +32,12 @@ void macro_determine_weight_binning()
 
         std::cout<<", weight_absmax};"<<std::endl;
 
-        TFile* f = new TFile((output_folder + "ntuple_bjets_mcreco.root").c_str());
+        TFile* f = new TFile((output_folder + "ntuple_bjets_mc.root").c_str());
         TTree* ntuple = (TTree*) f->Get("BTree");
 
         TH1F* h = new TH1F("h","", nbin_weight_test, binning_weight);
 
-        ntuple->Project("h","pair_weight");
+        ntuple->Project("h","pair_weight","pair_rl<0.5&&jet_pt<100&&jet_pt>15&&WTA_reco_dist<0.005&&pair_has_hf==1");
 
         h->Draw();
 

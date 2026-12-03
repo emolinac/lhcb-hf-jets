@@ -150,26 +150,26 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
         TH3D *h3_rl_jetpt_weight       = new TH3D("h3_rl_jetpt_weight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_eqch  = new TH3D("h3_rl_jetpt_weight_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_neqch = new TH3D("h3_rl_jetpt_weight_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_whf   = new TH3D("h3_rl_jetpt_weight_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_wohf  = new TH3D("h3_rl_jetpt_weight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_whf   = new TH3D("h3_rl_jetpt_weight_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_wohf  = new TH3D("h3_rl_jetpt_weight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
 
         TH3D *h3_rl_jetpt_weight_nobgsub       = new TH3D("h3_rl_jetpt_weight_nobgsub"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_nobgsub_eqch  = new TH3D("h3_rl_jetpt_weight_nobgsub_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_nobgsub_neqch = new TH3D("h3_rl_jetpt_weight_nobgsub_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_nobgsub_whf   = new TH3D("h3_rl_jetpt_weight_nobgsub_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_nobgsub_wohf  = new TH3D("h3_rl_jetpt_weight_nobgsub_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_nobgsub_whf   = new TH3D("h3_rl_jetpt_weight_nobgsub_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_nobgsub_wohf  = new TH3D("h3_rl_jetpt_weight_nobgsub_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
 
         TH3D *h3_rl_jetpt_weight_uncorrected       = new TH3D("h3_rl_jetpt_weight_uncorrected"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_uncorrected_eqch  = new TH3D("h3_rl_jetpt_weight_uncorrected_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_uncorrected_neqch = new TH3D("h3_rl_jetpt_weight_uncorrected_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_uncorrected_whf   = new TH3D("h3_rl_jetpt_weight_uncorrected_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_uncorrected_wohf  = new TH3D("h3_rl_jetpt_weight_uncorrected_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_uncorrected_whf   = new TH3D("h3_rl_jetpt_weight_uncorrected_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_uncorrected_wohf  = new TH3D("h3_rl_jetpt_weight_uncorrected_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
 
         TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond       = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_eqch  = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_neqch = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_whf   = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_wohf  = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_whf   = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_uncorrected_nomasscond_wohf  = new TH3D("h3_rl_jetpt_weight_uncorrected_nomasscond_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
         
         TH1D *h1_z_ptHFcut_g5 = new TH1D("z_ptHFcut_g5", ";z;", zbinsize, z_binedges);
         TH1D *h1_z_ptHFcut_l5 = new TH1D("z_ptHFcut_l5", ";z;", zbinsize, z_binedges); 
@@ -190,14 +190,14 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
         TH3D *h3_rl_jetpt_weight_comb       = new TH3D("h3_rl_jetpt_weight_comb"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_comb_eqch  = new TH3D("h3_rl_jetpt_weight_comb_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_comb_neqch = new TH3D("h3_rl_jetpt_weight_comb_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_comb_whf   = new TH3D("h3_rl_jetpt_weight_comb_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_comb_wohf  = new TH3D("h3_rl_jetpt_weight_comb_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_comb_whf   = new TH3D("h3_rl_jetpt_weight_comb_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_comb_wohf  = new TH3D("h3_rl_jetpt_weight_comb_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
 
         TH3D *h3_rl_jetpt_weight_comb_nobkgweight       = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_comb_nobkgweight_eqch  = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_eqch" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_rl_jetpt_weight_comb_nobkgweight_neqch = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_comb_nobkgweight_whf   = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_rl_jetpt_weight_comb_nobkgweight_wohf  = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_rl_jetpt_weight_comb_nobkgweight_whf   = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_rl_jetpt_weight_comb_nobkgweight_wohf  = new TH3D("h3_rl_jetpt_weight_comb_nobkgweight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
 
         /// ------------------------------------------ END COMBINATORIAL --------------------------------------------- ///
 

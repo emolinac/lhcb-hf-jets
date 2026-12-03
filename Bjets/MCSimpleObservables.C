@@ -76,8 +76,8 @@ void MCSimpleObservables(int NumEvts = -1)
         TH3D* h_npair_eqcharge_mc = new TH3D("h_npair_eqcharge_mc", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D* h_npair_opcharge_mc = new TH3D("h_npair_opcharge_mc", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
 
-        TH3D* h_npair_whf_mc  = new TH3D("h_npair_whf_mc" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D* h_npair_wohf_mc = new TH3D("h_npair_wohf_mc", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D* h_npair_whf_mc  = new TH3D("h_npair_whf_mc" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D* h_npair_wohf_mc = new TH3D("h_npair_wohf_mc", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
         
         TH2D* h_eec_mc_rl_jetpt          = new TH2D("h_eec_mc_rl_jetpt"         , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
         TH2D* h_eec_eqcharge_mc_rl_jetpt = new TH2D("h_eec_eqcharge_mc_rl_jetpt", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
@@ -95,6 +95,11 @@ void MCSimpleObservables(int NumEvts = -1)
         TH1F* hmc_npair[ptbinsize]; 
         TH1F* hmc_whf_npair[ptbinsize]; 
         TH1F* hmc_wohf_npair[ptbinsize]; 
+
+        TH1F* hmc_eec_unbinned[ptbinsize];
+        for (int i = 0 ; i < ptbinsize ; i++) {
+                hmc_eec_unbinned[i] = new TH1F(Form("hmc_eec_unbinned%i",i) , "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
+        }
 
         std::cout<<"Histos defined"<<std::endl;
 
@@ -318,6 +323,14 @@ void MCSimpleObservables(int NumEvts = -1)
                                         h_npair_whf_mc->Fill(rl_info[vector_index], HFjet.Pt(), weight_info[vector_index]);
                                 else
                                         h_npair_wohf_mc->Fill(rl_info[vector_index], HFjet.Pt(), weight_info[vector_index]);
+
+                                if (HFjet.Pt()>20 && HFjet.Pt()<30)
+                                        hmc_eec_unbinned[4]->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                if (HFjet.Pt()>30 && HFjet.Pt()<50)
+                                        hmc_eec_unbinned[5]->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                if (HFjet.Pt()>50 && HFjet.Pt()<100)
+                                        hmc_eec_unbinned[6]->Fill(rl_info[vector_index], weight_info[vector_index]);
+                
                         }
                 }
 
@@ -327,11 +340,11 @@ void MCSimpleObservables(int NumEvts = -1)
 
         // Operate the EEC related plots
         
-        apply_unfolded_weights(h_npair_mc, h_eec_mc_rl_jetpt);
-        apply_unfolded_weights(h_npair_whf_mc, h_eec_whf_mc_rl_jetpt);
-        apply_unfolded_weights(h_npair_wohf_mc, h_eec_wohf_mc_rl_jetpt);
-        apply_unfolded_weights(h_npair_eqcharge_mc, h_eec_eqcharge_mc_rl_jetpt);
-        apply_unfolded_weights(h_npair_opcharge_mc, h_eec_opcharge_mc_rl_jetpt);
+        apply_unfolded_weights(h_npair_mc           , h_eec_mc_rl_jetpt, 1);
+        apply_unfolded_weights_whf(h_npair_whf_mc   , h_eec_whf_mc_rl_jetpt, 1);
+        apply_unfolded_weights_wohf(h_npair_wohf_mc , h_eec_wohf_mc_rl_jetpt, 1);
+        apply_unfolded_weights(h_npair_eqcharge_mc  , h_eec_eqcharge_mc_rl_jetpt, 1);
+        apply_unfolded_weights(h_npair_opcharge_mc  , h_eec_opcharge_mc_rl_jetpt, 1);
 
         TH2D* h_npair_mc_rl_jetpt      = (TH2D*) h_npair_mc->Project3D("yx");
         TH2D* h_npair_whf_mc_rl_jetpt  = (TH2D*) h_npair_whf_mc->Project3D("yx");
@@ -381,6 +394,8 @@ void MCSimpleObservables(int NumEvts = -1)
                 hmc_npair[bin]->Scale(1./h1_jet_pt->GetBinContent(bin + 1),"width");
                 hmc_whf_npair[bin]->Scale(1./h1_jet_pt->GetBinContent(bin + 1),"width");
                 hmc_wohf_npair[bin]->Scale(1./h1_jet_pt->GetBinContent(bin + 1),"width");
+
+                hmc_eec_unbinned[bin]->Scale(1./h1_jet_pt->GetBinContent(bin + 1),"width");
         }
         
         //

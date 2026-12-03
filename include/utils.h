@@ -10,6 +10,7 @@
 #include "TH1D.h"
 #include "TNtuple.h"
 #include "TRandom3.h"
+#include "analysis-constants.h"
 
 double get_hwhm(TH1F* h);
 
@@ -19,9 +20,11 @@ void determine_log10binning(int Nbins, double x_i, double x_f, double* binning);
 
 void determine_eqsizebinning(int Nbins, double x_i, double x_f, double* binning);
 
-void apply_unfolded_weights(TH3F* h_rl_jetpt_weight, TH2F* h_rl_jetpt);
+void apply_unfolded_weights(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids = false);
 
-void apply_unfolded_weights(TH3D* h_rl_jetpt_weight, TH2D* h_rl_jetpt);
+void apply_unfolded_weights_whf(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids = false);
+
+void apply_unfolded_weights_wohf(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_centroids = false);
 
 void apply_jet_weight_to_npairs(TH3D* h_npair, TH1F* h_purity_jet, TH1F* h_efficiency_jet);
 

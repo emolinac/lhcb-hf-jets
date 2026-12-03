@@ -54,7 +54,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TFile *file_truth  = new TFile((output_folder + "bjets_3duncorrecteddistributions_mc.root").c_str(), "READ"); 
         TFile *file_unfold = new TFile((output_folder + namef_corrections[prior_variation]).c_str(), "READ"); 
 
-        std::string output_file_name = (DoShapeClosure) ? "bjets_shapeclosuretest_eec.root" : "bjets_closuretest_eec.root";
+        std::string output_file_name = (DoShapeClosure) ? "bjets_shapeclosuretest_eec.root" : "bjets_closuretest_eec_weightbinning.root";
         TFile *file_write = new TFile((output_folder + output_file_name).c_str(), "RECREATE");
 
         std::cout << "############################## Unfolding 1D Jet distribution ##############################" << std::endl;
@@ -256,17 +256,22 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TH2D *h2_npair_jetpt_weight_truth      = new TH2D("h2_npair_jetpt_weight_truth"     , "", ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH2D *h2_npair_jetpt_weight            = new TH2D("h2_npair_jetpt_weight"           , "", ptbinsize, pt_binedges, nbin_weight, weight_binning);
         
-        apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata, h2_eec_pseudodata);
-        apply_unfolded_weights(h3_rl_jetpt_weight_truth     , h2_eec_truth);
-        apply_unfolded_weights(h3_rl_jetpt_weight           , h2_eec);
+        apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata, h2_eec_pseudodata, 1);
+        apply_unfolded_weights(h3_rl_jetpt_weight_truth     , h2_eec_truth, 1);
+        apply_unfolded_weights(h3_rl_jetpt_weight           , h2_eec, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata_whf, h2_eec_pseudodata_whf, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_truth_whf     , h2_eec_truth_whf, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_whf           , h2_eec_whf, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata_wohf, h2_eec_pseudodata_wohf, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_truth_wohf     , h2_eec_truth_wohf, 1);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_wohf           , h2_eec_wohf, 1);
 
-        apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata_whf, h2_eec_pseudodata_whf);
-        apply_unfolded_weights(h3_rl_jetpt_weight_truth_whf     , h2_eec_truth_whf);
-        apply_unfolded_weights(h3_rl_jetpt_weight_whf           , h2_eec_whf);
-
-        apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata_wohf, h2_eec_pseudodata_wohf);
-        apply_unfolded_weights(h3_rl_jetpt_weight_truth_wohf     , h2_eec_truth_wohf);
-        apply_unfolded_weights(h3_rl_jetpt_weight_wohf           , h2_eec_wohf);
+        apply_unfolded_weights_whf(h3_rl_jetpt_weight_pseudodata_whf, h2_eec_pseudodata_whf, 1);
+        apply_unfolded_weights_whf(h3_rl_jetpt_weight_truth_whf     , h2_eec_truth_whf, 1);
+        apply_unfolded_weights_whf(h3_rl_jetpt_weight_whf           , h2_eec_whf, 1);
+        apply_unfolded_weights_wohf(h3_rl_jetpt_weight_pseudodata_wohf, h2_eec_pseudodata_wohf, 1);
+        apply_unfolded_weights_wohf(h3_rl_jetpt_weight_truth_wohf     , h2_eec_truth_wohf, 1);
+        apply_unfolded_weights_wohf(h3_rl_jetpt_weight_wohf           , h2_eec_wohf, 1);
 
         // h2_eec_pseudodata = (TH2D*) h3_rl_jetpt_weight_pseudodata->Project3D("yx");
         // h2_eec_truth      = (TH2D*) h3_rl_jetpt_weight_truth->Project3D("yx");
@@ -440,7 +445,8 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 h_npair_weight_mcreco_truth_ratio[bin]->Write();
 
                 hmcreco_eec_whf[bin]->Add(hmcreco_eec_wohf[bin]);
-                hmcreco_eec_whf[bin]->Divide(hmc_eec[bin]);
+                hmc_eec_whf[bin]->Add(hmc_eec_wohf[bin]);
+                hmcreco_eec_whf[bin]->Divide(hmc_eec_whf[bin]);
                 hmcreco_eec_whf[bin]->Write(Form("pseudodata2truth_whfwohf_%i", bin));
         }
         

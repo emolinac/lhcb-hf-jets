@@ -49,8 +49,10 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
 
         // EEC-related 
         TH3D *h3_denom_efficiency_rl_jetpt_weight       = new TH3D("denom_efficiency_rl_jetpt_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_denom_efficiency_rl_jetpt_weight_whf   = new TH3D("denom_efficiency_rl_jetpt_weight_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
-        TH3D *h3_denom_efficiency_rl_jetpt_weight_wohf  = new TH3D("denom_efficiency_rl_jetpt_weight_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        TH3D *h3_denom_efficiency_rl_jetpt_weight_whf   = new TH3D("denom_efficiency_rl_jetpt_weight_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
+        TH3D *h3_denom_efficiency_rl_jetpt_weight_wohf  = new TH3D("denom_efficiency_rl_jetpt_weight_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
+        // TH3D *h3_denom_efficiency_rl_jetpt_weight_whf   = new TH3D("denom_efficiency_rl_jetpt_weight_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
+        // TH3D *h3_denom_efficiency_rl_jetpt_weight_wohf  = new TH3D("denom_efficiency_rl_jetpt_weight_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_denom_efficiency_rl_jetpt_weight_eqch  = new TH3D("denom_efficiency_rl_jetpt_weight_eqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_denom_efficiency_rl_jetpt_weight_neqch = new TH3D("denom_efficiency_rl_jetpt_weight_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
 
