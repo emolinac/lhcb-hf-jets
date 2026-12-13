@@ -54,6 +54,9 @@ void MakeFinalObservableDeadcone()
         TH1F* hcorr_eec_light[3]; 
         TH1F* hcorr_eec_syst_light[3]; 
         
+        TH1F* h_light_rebinned[3];
+        TH1F* h_light_rebinned_mc[3];
+
         TH1F* h_deadcone[3];
         TH1F* h_deadcone_mc[3];
 
@@ -67,7 +70,7 @@ void MakeFinalObservableDeadcone()
                         marker_increments = 0.8;
 
                 hmc_eec[bin]        = (TH1F*) f_nominal->Get(Form("hmc_eec%i",bin));
-                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_eec%i",bin));
+                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_jet2dcorr_eec%i",bin));
                 hcorr_eec_syst[bin] = (TH1F*) hcorr_eec[bin]->Clone(Form("hcorr_eec_syst%i",bin));
 
                 if (bin > 3) {
@@ -83,12 +86,18 @@ void MakeFinalObservableDeadcone()
                         hcorr_eec_light[effective_bin]->SetFillColorAlpha(corr_marker_color_jet_pt[effective_bin], 0.3);
                         hcorr_eec_syst_light[effective_bin]->SetFillColorAlpha(corr_marker_color_jet_pt[effective_bin], 0.3);
 
+                        h_light_rebinned[effective_bin] = new TH1F(Form("h_light_rebinned%i", effective_bin)      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning);
+                        h_light_rebinned_mc[effective_bin] = new TH1F(Form("h_light_rebinned_mc%i", effective_bin), "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning);
+
                         h_deadcone[effective_bin] = new TH1F(Form("h_deadcone%i", effective_bin)      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning);
                         h_deadcone_mc[effective_bin] = new TH1F(Form("h_deadcone_mc%i", effective_bin), "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning);
 
                         set_histogram_style(h_deadcone[effective_bin]   , corr_marker_color_jet_pt[bin], std_line_width - 1, corr_marker_style_jet_pt[bin], std_marker_size + marker_increments);
                         set_histogram_style(h_deadcone_mc[effective_bin], corr_marker_color_jet_pt[bin], std_line_width - 1, std_marker_style_jet_pt[bin] , std_marker_size + marker_increments);
                         h_deadcone_mc[effective_bin]->SetLineStyle(6);
+        
+                        h_deadcone[effective_bin]->SetFillColorAlpha(corr_marker_color_jet_pt[bin], 0.3);
+                        h_deadcone_mc[effective_bin]->SetFillColorAlpha(corr_marker_color_jet_pt[bin], 0.3);
                 }
 
                 set_histogram_style(hmc_eec[bin]       , corr_marker_color_jet_pt[bin], std_line_width - 1, std_marker_style_jet_pt[bin] , std_marker_size + marker_increments);
@@ -113,7 +122,7 @@ void MakeFinalObservableDeadcone()
                 fsyst[syst_index] = new TFile((output_folder + namef_correctedobservable_data[available_systematics[syst_index]]).c_str());
                 
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
-                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation%i",bin));
+                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation_jet2dcorr%i",bin));
 
                         set_histo_with_systematics(hsyst_eec[bin], hcorr_eec[bin], hcorr_eec_syst[bin], available_systematics[syst_index]);
                 }
@@ -125,12 +134,8 @@ void MakeFinalObservableDeadcone()
         gStyle->SetPaintTextFormat("4.2f");
         gStyle->SetLegendFont(133);
         gStyle->SetLegendTextSize(size_legend_text);
-
-        double shift = 0.35;
         
         THStack* hs[ptbinsize];
-        // TLegend* l_data = new TLegend(0.22 + shift, 0.71, 0.50 + shift, 0.90, "Data:","NDC");
-        // TLegend* l_mc   = new TLegend(0.05 + shift, 0.70, 0.33 + shift, 0.89, "PYTHIA 8:","NDC");
         TLegend* l[ptbinsize];
         TLegend* l_justdata[ptbinsize];
         TLatex* lhcbprint = new TLatex();
@@ -145,24 +150,31 @@ void MakeFinalObservableDeadcone()
                         l[bin] = new TLegend(l_xcoord[bin][0], l_ycoord[bin][0], l_xcoord[bin][1], l_ycoord[bin][1]);
                         l[bin]->SetHeader(Form("%.0f<#it{p}_{T, jet}<%.0f GeV",pt_binedges[bin],pt_binedges[bin + 1]));
 
-                        for (int i = 1 ; i < h_deadcone[effective_bin]->GetNbinsX(); i++) {
+                        for (int i = 1 ; i < h_light_rebinned[effective_bin]->GetNbinsX(); i++) {
                                 if (i == 1)
                                         continue;
 
-                                double light_eec_interpolation = hmc_eec_light[effective_bin]->Interpolate(hmc_eec[bin]->GetBinCenter(i));
+                                double light_eec_interpolation_mc     = hmc_eec_light[effective_bin]->Interpolate(hmc_eec[bin]->GetBinCenter(i));
+                                double light_eec_interpolation_mc_err = hmc_eec_light[effective_bin]->GetBinError(hmc_eec_light[effective_bin]->FindBin(hmc_eec[bin]->GetBinCenter(i)));
 
-                                h_deadcone_mc[effective_bin]->SetBinContent(i, hmc_eec[bin]->GetBinContent(i) / light_eec_interpolation);
+                                h_light_rebinned_mc[effective_bin]->SetBinContent(i, light_eec_interpolation_mc);
+                                h_light_rebinned_mc[effective_bin]->SetBinError(i, light_eec_interpolation_mc_err);
 
                                 double light_eec_interpolation_data = hcorr_eec_syst_light[effective_bin]->Interpolate(hcorr_eec_syst[bin]->GetBinCenter(i));
+                                double light_eec_interpolation_data_err = hcorr_eec_syst_light[effective_bin]->GetBinError(hcorr_eec_syst_light[effective_bin]->FindBin(hcorr_eec_syst[bin]->GetBinCenter(i)));
 
-                                h_deadcone[effective_bin]->SetBinContent(i, hcorr_eec_syst[bin]->GetBinContent(i) / light_eec_interpolation_data);
+                                h_light_rebinned[effective_bin]->SetBinContent(i, light_eec_interpolation_data);
+                                h_light_rebinned[effective_bin]->SetBinError(i, light_eec_interpolation_data_err);
                         }
+
+                        h_deadcone[effective_bin]->Divide(hcorr_eec_syst[bin],h_light_rebinned[effective_bin],1,1);
+                        h_deadcone_mc[effective_bin]->Divide(hmc_eec[bin],h_light_rebinned_mc[effective_bin],1,1);
 
                         l[bin]->AddEntry(h_deadcone[effective_bin],"Data","p");
                         l[bin]->AddEntry(h_deadcone_mc[effective_bin],"PYTHIA 8","p");
 
-                        hs[bin]->Add(h_deadcone[effective_bin],"HIST PCL");
-                        hs[bin]->Add(h_deadcone_mc[effective_bin],"HIST PCL");
+                        hs[bin]->Add(h_deadcone[effective_bin],"HIST CL E2");
+                        hs[bin]->Add(h_deadcone_mc[effective_bin],"HIST CL E");
                 }
         }
 
@@ -237,7 +249,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad1->cd();
         gPad->SetLogx(1);
         h_jetpt_0->Draw("NOSTACK");
-        h_jetpt_0->SetTitle(";#it{R_{L}};#Sigma^{#it{b}-jet}_{EEC}(#it{R_{L}}) / #Sigma^{#it{Z}+jet}_{EEC}(#it{R_{L}})");
+        h_jetpt_0->SetTitle(";#it{R}_{L};#Sigma^{#it{b}-jet}_{EEC}(#it{R}_{L}) / #Sigma^{#it{Z}+jet}_{EEC}(#it{R}_{L})");
         h_jetpt_0->GetXaxis()->SetRangeUser(rl_nominal_binning[0]*1.01,rl_nominal_binning[nbin_rl_nominal]);
         h_jetpt_0->SetMinimum(0);
         h_jetpt_0->SetMaximum(2.2);
@@ -247,7 +259,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad2->cd();
         gPad->SetLogx(1);
         h_jetpt_1->Draw("NOSTACK");
-        h_jetpt_1->SetTitle(";#it{R_{L}};#Sigma_{EEC}(#it{R_{L}})");
+        h_jetpt_1->SetTitle(";#it{R}_{L};#Sigma_{EEC}(#it{R}_{L})");
         h_jetpt_1->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_1->SetMinimum(0);
         h_jetpt_1->SetMaximum(2.2);
@@ -257,7 +269,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad3->cd();
         gPad->SetLogx(1);
         h_jetpt_2->Draw("NOSTACK");
-        h_jetpt_2->SetTitle(";#it{R_{L}};#Sigma_{EEC}(#it{R_{L}})");
+        h_jetpt_2->SetTitle(";#it{R}_{L};#Sigma_{EEC}(#it{R}_{L})");
         h_jetpt_2->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_2->SetMinimum(0);
         h_jetpt_2->SetMaximum(2.2);

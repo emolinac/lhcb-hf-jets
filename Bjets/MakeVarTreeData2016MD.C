@@ -657,6 +657,20 @@ void MakeVarTreeData2016MD(bool DoJetID = false)
                                 cout << p_mum << ", " << eta_mum << endl;
                                 cout << nTracks << endl;
                         }
+
+                        if (std::isinf(pideff_mup) || std::isnan(pideff_mup)){
+                                std::cout<<"pideff_mup    ="<<pideff_mup<<std::endl;
+                                std::cout<<"p_mup         ="<<p_mup<<std::endl;
+                                std::cout<<"eta_mup       ="<<eta_mup<<std::endl;
+                                std::cout<<"nTracks_new   ="<<nTracks_new<<std::endl;
+                        }
+
+                        if (std::isinf(pideff_mum) || std::isnan(pideff_mum)){
+                                std::cout<<"pideff_mum    ="<<pideff_mum<<std::endl;
+                                std::cout<<"p_mum         ="<<p_mum<<std::endl;
+                                std::cout<<"eta_mum       ="<<eta_mum<<std::endl;
+                                std::cout<<"nTracks_new   ="<<nTracks_new<<std::endl;
+                        }
                 } else {
                         std::cout << "input histograms not found! Tracking and pid efficiencies being set to 1.0." << std::endl;
 

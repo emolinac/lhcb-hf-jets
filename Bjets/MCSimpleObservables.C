@@ -72,7 +72,7 @@ void MCSimpleObservables(bool do_ct_files = false)
         TH1D *h1_HFjet_ptbalance = new TH1D("HFjet_ptbalance", "", 20, 0, 2);
 
         TH1D *h1_HFpt         = new TH1D("h1_HFpt"        , "", ptHFbinsize, ptHF_binedges);
-        TH2D *h2_HFptjetpt    = new TH2D("h2_HFptjetpt"   , "", ptHFbinsize, ptHF_binedges, customptbinsize, custompt_binedges);
+        TH2D *h2_HFptjetpt    = new TH2D("h2_HFptjetpt"   , "", ptHFbinsize, ptHF_binedges, ptbinsize, pt_binedges);
         TH3D *h3_HFptetajetpt = new TH3D("h3_HFptetajetpt", "", ptHFbinsize, ptHF_binedges, HFetabinsize, HFeta_binedges, ptbinsize, pt_binedges);
 
         // EEC RELATED PLOTS

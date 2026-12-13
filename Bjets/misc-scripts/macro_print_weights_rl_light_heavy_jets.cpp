@@ -50,7 +50,7 @@ void macro_print_weights_rl_light_heavy_jets(const int rl_bin = 0)
         hs->Add(h_light, "P E1");
         hs->Add(h_heavy, "P E1");
 
-        l->SetHeader(Form("%.2f< #it{R_{L}}<%.2f GeV", rl_min, rl_max));
+        l->SetHeader(Form("%.2f< #it{R}_{L}<%.2f GeV", rl_min, rl_max));
         l->AddEntry(h_light, "Z-tagged jet","p");
         l->AddEntry(h_heavy, "B-tagged jet","p");
         

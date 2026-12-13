@@ -21,6 +21,7 @@ std::string namef_ntuple_bjets_misid    = "ntuple_bjets_misid.root";
 std::string namef_data2mcreco_ratio                = "data2mcreco_rl_jetpt_weight.root";
 std::string name_histo_data2mcreco_rl_jetpt_weight = "data2mcreco_rl_jetpt_weight_ratio";
 std::string name_histo_data2mcreco_HFpt_eta_jetpt  = "data2mcreco_HFpt_eta_jetpt_ratio";
+std::string name_histo_data2mcreco_HFpt_jetpt      = "data2mcreco_HFpt_jetpt_ratio";
 std::string name_histo_data2mcreco_jetpt           = "data2mcreco_jetpt_ratio";
 
 std::string namef_corrections_closure_test = "bjets_corrections_magup.root";

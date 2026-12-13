@@ -40,6 +40,9 @@ void MakeRMReweightFactors(std::string variation = "nominal")
         TH3D* h3_HFpt_eta_jetpt_data = (TH3D*) f_data.Get("h3_HFptetajetpt_uncorrected");
         TH3D* h3_HFpt_eta_jetpt_reco = (TH3D*) f_mcreco.Get("h3_HFptetajetpt_uncorrected");
 
+        TH2D* h2_HFpt_jetpt_data = (TH2D*) f_data.Get("h2_HFptjetpt_uncorrected");
+        TH2D* h2_HFpt_jetpt_reco = (TH2D*) f_mcreco.Get("h2_HFptjetpt_uncorrected");
+
         TH1D* h1_jetpt_data = (TH1D*) f_data.Get("Jet_pT_uncorrected");
         TH1D* h1_jetpt_reco = (TH1D*) f_mcreco.Get("Jet_pT_uncorrected");
 
@@ -49,18 +52,25 @@ void MakeRMReweightFactors(std::string variation = "nominal")
         h3_HFpt_eta_jetpt_data->Scale(1./h3_HFpt_eta_jetpt_data->Integral());
         h3_HFpt_eta_jetpt_reco->Scale(1./h3_HFpt_eta_jetpt_reco->Integral());
 
+        h2_HFpt_jetpt_data->Scale(1./h2_HFpt_jetpt_data->Integral());
+        h2_HFpt_jetpt_reco->Scale(1./h2_HFpt_jetpt_reco->Integral());
+
         h1_jetpt_data->Scale(1./h1_jetpt_data->Integral());
         h1_jetpt_reco->Scale(1./h1_jetpt_reco->Integral());
 
         TH3D *h3_rl_jetpt_weight_ratio = (TH3D*) h3_rl_jetpt_weight_data->Clone(name_histo_data2mcreco_rl_jetpt_weight.c_str());
         TH3D *h3_HFpt_eta_jetpt_ratio  = (TH3D*) h3_HFpt_eta_jetpt_data->Clone(name_histo_data2mcreco_HFpt_eta_jetpt.c_str());
-        TH3D *h1_jetpt_ratio           = (TH3D*) h1_jetpt_data->Clone(name_histo_data2mcreco_jetpt.c_str());
+        TH2D *h2_HFpt_jetpt_ratio      = (TH2D*) h2_HFpt_jetpt_data->Clone(name_histo_data2mcreco_HFpt_jetpt.c_str());
+        TH1D *h1_jetpt_ratio           = (TH1D*) h1_jetpt_data->Clone(name_histo_data2mcreco_jetpt.c_str());
         
         h3_rl_jetpt_weight_ratio->Divide(h3_rl_jetpt_weight_reco);
         h3_rl_jetpt_weight_ratio->Write();
 
         h3_HFpt_eta_jetpt_ratio->Divide(h3_HFpt_eta_jetpt_reco);
         h3_HFpt_eta_jetpt_ratio->Write();
+
+        h2_HFpt_jetpt_ratio->Divide(h2_HFpt_jetpt_reco);
+        h2_HFpt_jetpt_ratio->Write();
 
         h1_jetpt_ratio->Divide(h1_jetpt_reco);
         h1_jetpt_ratio->Write();

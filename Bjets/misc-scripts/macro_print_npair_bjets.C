@@ -143,7 +143,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad1->cd();
         gPad->SetLogx(1);
         h_jetpt_0->Draw("NOSTACK");
-        h_jetpt_0->SetTitle(";#it{R_{L}};N_{pair}(#it{R_{L}})");
+        h_jetpt_0->SetTitle(";#it{R}_{L};N_{pair}(#it{R}_{L})");
         h_jetpt_0->GetXaxis()->SetRangeUser(rl_nominal_binning[0]*1.01,rl_nominal_binning[nbin_rl_nominal]);
         h_jetpt_0->SetMaximum(50);
         
@@ -152,7 +152,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad2->cd();
         gPad->SetLogx(1);
         h_jetpt_1->Draw("NOSTACK");
-        h_jetpt_1->SetTitle(";#it{R_{L}};N_{pair}(#it{R_{L}})");
+        h_jetpt_1->SetTitle(";#it{R}_{L};N_{pair}(#it{R}_{L})");
         h_jetpt_1->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_1->SetMaximum(50);
 
@@ -161,7 +161,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad3->cd();
         gPad->SetLogx(1);
         h_jetpt_2->Draw("NOSTACK");
-        h_jetpt_2->SetTitle(";#it{R_{L}};N_{pair}(#it{R_{L}})");
+        h_jetpt_2->SetTitle(";#it{R}_{L};N_{pair}(#it{R}_{L})");
         h_jetpt_2->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_2->SetMaximum(50);
 

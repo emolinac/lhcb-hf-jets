@@ -64,7 +64,7 @@ void MakeFinalObservableComparison()
                         marker_increments = 0.8;
 
                 hmc_eec[bin]        = (TH1F*) f_nominal->Get(Form("hmc_eec%i",bin));
-                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_eec%i",bin));
+                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_jet2dcorr_eec%i",bin));
                 hcorr_eec_syst[bin] = (TH1F*) hcorr_eec[bin]->Clone(Form("hcorr_eec_syst%i",bin));
 
                 if (bin > 3) {
@@ -103,7 +103,7 @@ void MakeFinalObservableComparison()
                 fsyst[syst_index] = new TFile((output_folder + namef_correctedobservable_data[available_systematics[syst_index]]).c_str());
                 
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
-                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation%i",bin));
+                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation_jet2dcorr%i",bin));
 
                         set_histo_with_systematics(hsyst_eec[bin], hcorr_eec[bin], hcorr_eec_syst[bin], available_systematics[syst_index]);
                 }
@@ -224,7 +224,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad1->cd();
         gPad->SetLogx(1);
         h_jetpt_0->Draw("NOSTACK");
-        h_jetpt_0->SetTitle(";#it{R_{L}};#Sigma_{EEC}(#it{R_{L}})");
+        h_jetpt_0->SetTitle(";#it{R}_{L};#Sigma_{EEC}(#it{R}_{L})");
         h_jetpt_0->GetXaxis()->SetRangeUser(rl_nominal_binning[0]*1.01,rl_nominal_binning[nbin_rl_nominal]);
         h_jetpt_0->SetMaximum(1.2);
         
@@ -233,7 +233,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad2->cd();
         gPad->SetLogx(1);
         h_jetpt_1->Draw("NOSTACK");
-        h_jetpt_1->SetTitle(";#it{R_{L}};#Sigma_{EEC}(#it{R_{L}})");
+        h_jetpt_1->SetTitle(";#it{R}_{L};#Sigma_{EEC}(#it{R}_{L})");
         h_jetpt_1->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_1->SetMaximum(1.2);
 
@@ -242,7 +242,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         pad3->cd();
         gPad->SetLogx(1);
         h_jetpt_2->Draw("NOSTACK");
-        h_jetpt_2->SetTitle(";#it{R_{L}};#Sigma_{EEC}(#it{R_{L}})");
+        h_jetpt_2->SetTitle(";#it{R}_{L};#Sigma_{EEC}(#it{R}_{L})");
         h_jetpt_2->GetXaxis()->SetRangeUser(0.02,0.5);
         h_jetpt_2->SetMaximum(1.2);
 

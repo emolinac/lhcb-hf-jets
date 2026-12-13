@@ -106,6 +106,7 @@ void MakeCorrections(std::string variation = "nominal")
         TFile* file_reco_weights;
         TH3D*  h3_rl_jetpt_weight_data2mc_ratio;
         TH3D*  h3_HFpt_eta_jetpt_data2mc_ratio;
+        TH2D*  h2_HFpt_jetpt_data2mc_ratio;
         TH1D*  h1_jetpt_data2mc_ratio;
 
         if (DoUnfoldPrior) {
@@ -113,6 +114,7 @@ void MakeCorrections(std::string variation = "nominal")
 
                 h3_rl_jetpt_weight_data2mc_ratio = (TH3D*) file_reco_weights->Get(name_histo_data2mcreco_rl_jetpt_weight.c_str());
                 h3_HFpt_eta_jetpt_data2mc_ratio  = (TH3D*) file_reco_weights->Get(name_histo_data2mcreco_HFpt_eta_jetpt.c_str());
+                h2_HFpt_jetpt_data2mc_ratio      = (TH2D*) file_reco_weights->Get(name_histo_data2mcreco_HFpt_jetpt.c_str());
                 h1_jetpt_data2mc_ratio           = (TH1D*) file_reco_weights->Get(name_histo_data2mcreco_jetpt.c_str());
         }
         
@@ -143,6 +145,11 @@ void MakeCorrections(std::string variation = "nominal")
         TH2D *h2_response_jetpt = new TH2D("h2_response_jetpt", "", ptbinsize, pt_binedges, ptbinsize, pt_binedges);
 
         TH2D *h2_response_jetpt_detail = new TH2D("h2_response_jetpt_detail", "", 100, 5, 100, 100, 5, 100);
+        
+        TH2D *h2_meas_HFptjetpt = new TH2D("h3_meas_HFptjetpt", "", ptHFbinsize, ptHF_binedges, ptbinsize, pt_binedges);
+        TH2D *h2_true_HFptjetpt = new TH2D("h3_true_HFptjetpt", "", ptHFbinsize, ptHF_binedges, ptbinsize, pt_binedges);
+        
+        RooUnfoldResponse *response_HFptjetpt = new RooUnfoldResponse(h2_meas_HFptjetpt, h2_true_HFptjetpt, "response_HFptjetpt");
         
         TH3D *h3_meas_HFptetajetpt = new TH3D("h3_meas_HFptetajetpt", "", ptHFbinsize, ptHF_binedges, HFetabinsize, HFeta_binedges, ptbinsize, pt_binedges);
         TH3D *h3_true_HFptetajetpt = new TH3D("h3_true_HFptetajetpt", "", ptHFbinsize, ptHF_binedges, HFetabinsize, HFeta_binedges, ptbinsize, pt_binedges);
@@ -412,6 +419,7 @@ void MakeCorrections(std::string variation = "nominal")
                 
                 float prior_rescale_rl_jetpt_weight = 1.0;
                 float prior_rescale_HFpt_eta_jetpt = 1.0;
+                float prior_rescale_HFpt_jetpt = 1.0;
                 float prior_rescale_jetpt = 1.0;
                 
                 float bkg_weight = h1_BkgScale != NULL ? h1_BkgScale->GetBinContent(h1_BkgScale->FindBin(HFmeson.Pt())) : 1.0;
@@ -476,6 +484,9 @@ void MakeCorrections(std::string variation = "nominal")
 
                         if (DoUnfoldPrior) {
                                 prior_rescale_jetpt = h1_jetpt_data2mc_ratio->GetBinContent(h1_jetpt_data2mc_ratio->FindBin(jet_pt));
+                                prior_rescale_HFpt_jetpt = h2_HFpt_jetpt_data2mc_ratio->GetBinContent(
+                                        h2_HFpt_jetpt_data2mc_ratio->FindBin(HF_pt, jet_pt)
+                                );
                                 prior_rescale_HFpt_eta_jetpt = h3_HFpt_eta_jetpt_data2mc_ratio->GetBinContent(
                                         h3_HFpt_eta_jetpt_data2mc_ratio->FindBin(HF_pt, jet_rap, jet_pt)
                                 );
@@ -485,6 +496,8 @@ void MakeCorrections(std::string variation = "nominal")
 
                         h2_response_jetpt_detail->Fill(jet_pt, tr_jet_pt, prior_rescale_jetpt);
                         
+                        response_HFptjetpt->Fill(HF_pt, jet_pt, tr_HF_pt, tr_jet_pt, prior_rescale_HFpt_jetpt);
+
                         response_HFptetajetpt->Fill(HF_pt, jet_rap, jet_pt, tr_HF_pt, tr_jet_rap, tr_jet_pt, prior_rescale_HFpt_eta_jetpt);
 
                         // Numerator of the in-jet pair efficiency
@@ -737,6 +750,7 @@ void MakeCorrections(std::string variation = "nominal")
 
         h3_response_npair_HFpt->Write("response_npair_HFpt");
         
+        response_HFptjetpt->Write("Roo_response_HFptjetpt");
         response_HFptetajetpt->Write("Roo_response_HFptetajetpt");
         response_jetpt->Write("Roo_response_jetpt");
         response_rl->Write("Roo_response_rl");

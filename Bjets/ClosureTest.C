@@ -54,7 +54,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TFile *file_truth  = new TFile((output_folder + "bjets_3duncorrecteddistributions_mc.root").c_str(), "READ"); 
         TFile *file_unfold = new TFile((output_folder + namef_corrections[prior_variation]).c_str(), "READ"); 
 
-        std::string output_file_name = (DoShapeClosure) ? "bjets_shapeclosuretest_eec.root" : "bjets_closuretest_eec_weightbinning.root";
+        std::string output_file_name = (DoShapeClosure) ? "bjets_shapeclosuretest_eec.root" : "bjets_closuretest_eec.root";
         TFile *file_write = new TFile((output_folder + output_file_name).c_str(), "RECREATE");
 
         std::cout << "############################## Unfolding 1D Jet distribution ##############################" << std::endl;
@@ -135,6 +135,42 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                         h1_jetpt_ratio_smear->Write();
                 }
         }
+        std::cout << "############################## Unfolding 2D Jet distribution ##############################" << std::endl;
+
+        // 2D jet corrections
+        TH2D* h2_jet_reco = (TH2D*) file_reco->Get("h2_HFptjetpt");
+        TH2D* h2_jet_data = (TH2D*) file_data->Get("h2_HFptjetpt");  
+
+        std::cout<<"MCReco jet pt entries = "<<h2_jet_reco->Integral()<<std::endl;
+        std::cout<<"Data   jet pt entries = "<<h2_jet_data->Integral()<<std::endl;
+
+        TH2D* h2_jet_pseudodata       = (TH2D*) h2_jet_reco->Clone("h2_jet_pseudodata");
+        TH2D* h2_jet_truth            = (TH2D*) file_truth->Get("h2_HFptjetpt");
+        TH2F* h2_purity_HFptjetpt     = (TH2F*) file_unfold->Get("purity_HFptjetpt");
+        TH2F* h2_efficiency_HFptjetpt = (TH2F*) file_unfold->Get("efficiency_HFptjetpt");
+
+        RooUnfoldResponse *response_2djet = (RooUnfoldResponse *)file_unfold->Get("Roo_response_HFptjetpt");
+
+        h2_jet_pseudodata->Multiply(h2_purity_HFptjetpt);
+
+        RooUnfoldBayes unfold_2djet(response_2djet, h2_jet_pseudodata, niter_njet);
+        
+        h2_jet_pseudodata = (TH2D *)unfold_2djet.Hreco();
+
+        h2_jet_pseudodata->Divide(h2_efficiency_HFptjetpt);
+
+        TH1F* h1_jet_2dcorr = new TH1F("h1_jet_2dcorr", "", ptbinsize, pt_binedges);
+
+        h1_jet_2dcorr = (TH1F*) h2_jet_pseudodata->ProjectionY();
+
+        h1_jet_2dcorr->Write("h1_jet_2dcorr");
+
+        TH1D *h1_2djet_pseudodata_ratio = (TH1D *)h1_jet_2dcorr->Clone("h1_2djet_pseudodata_ratio");
+        
+        h1_2djet_pseudodata_ratio->Divide(h1_jetpt_truth);
+
+        h1_2djet_pseudodata_ratio->Write("h1_jet_2dcorr_ratio");
+
         std::cout << "############################## Unfolding 3D Jet distribution ##############################" << std::endl;
 
         // 3D jet corrections
@@ -349,6 +385,9 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TH1F* hmcreco_eec_wohf[ptbinsize]; 
         TH1F* h_eec_mcreco_truth_ratio_wohf[ptbinsize]; 
 
+        TH1F* hmcreco_eec_jet2dcorr[ptbinsize]; 
+        TH1F* h_eec_mcreco_jet2dcorr_truth_ratio[ptbinsize]; 
+
         TH1F* hmcreco_eec_jet3dcorr[ptbinsize]; 
         TH1F* h_eec_mcreco_jet3dcorr_truth_ratio[ptbinsize]; 
 
@@ -372,6 +411,9 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 hmcreco_eec_wohf[bin]              = new TH1F(Form("hmcreco_eec_wohf%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 h_eec_mcreco_truth_ratio_wohf[bin] = new TH1F(Form("pseudodata_to_truth_eec_wohf%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 
+                hmcreco_eec_jet2dcorr[bin]              = new TH1F(Form("hmcreco_jet2dcorr_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
+                h_eec_mcreco_jet2dcorr_truth_ratio[bin] = new TH1F(Form("pseudodata_jet2dcorr_to_truth_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
+                
                 hmcreco_eec_jet3dcorr[bin]              = new TH1F(Form("hmcreco_jet3dcorr_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 h_eec_mcreco_jet3dcorr_truth_ratio[bin] = new TH1F(Form("pseudodata_jet3dcorr_to_truth_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 
@@ -381,6 +423,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 
                 set_histogram_style(hmc_eec[bin]              , corr_marker_color_jet_pt[bin], std_line_width-1, corr_marker_style_jet_pt[bin], std_marker_size+1);
                 set_histogram_style(hmcreco_eec[bin]          , corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
+                set_histogram_style(hmcreco_eec_jet2dcorr[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
                 set_histogram_style(hmcreco_eec_jet3dcorr[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
 
                 set_histogram_style(hmc_eec_whf[bin]           , corr_marker_color_jet_pt[bin], std_line_width-1, corr_marker_style_jet_pt[bin], std_marker_size+1);
@@ -391,6 +434,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
 
                 project_nominal_phase_space(h2_eec_truth     , hmc_eec[bin]    , bin + 1);
                 project_nominal_phase_space(h2_eec_pseudodata, hmcreco_eec[bin], bin + 1);
+                project_nominal_phase_space(h2_eec_pseudodata, hmcreco_eec_jet2dcorr[bin], bin + 1);
                 project_nominal_phase_space(h2_eec_pseudodata, hmcreco_eec_jet3dcorr[bin], bin + 1);
 
                 project_nominal_phase_space(h2_eec_truth_whf     , hmc_eec_whf[bin]    , bin + 1);
@@ -411,6 +455,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
 
                 hmc_eec[bin]->Scale(1./h1_jetpt_truth->GetBinContent(bin + 1),"width");
                 hmcreco_eec[bin]->Scale(1./h1_jetpt_pseudodata->GetBinContent(bin + 1),"width");
+                hmcreco_eec_jet2dcorr[bin]->Scale(1./h1_jet_2dcorr->GetBinContent(bin + 1),"width");
                 hmcreco_eec_jet3dcorr[bin]->Scale(1./h1_jet_3dcorr->GetBinContent(bin + 1),"width");
 
                 hmc_eec_whf[bin]->Scale(1./h1_jetpt_truth->GetBinContent(bin + 1),"width");
@@ -423,6 +468,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 hmcreco_npair_weight[bin]->Scale(1./h1_jetpt_pseudodata->GetBinContent(bin + 1),"width");
                 
                 h_eec_mcreco_truth_ratio[bin]->Divide(hmcreco_eec[bin], hmc_eec[bin]);
+                h_eec_mcreco_jet2dcorr_truth_ratio[bin]->Divide(hmcreco_eec_jet2dcorr[bin], hmc_eec[bin]);
                 h_eec_mcreco_jet3dcorr_truth_ratio[bin]->Divide(hmcreco_eec_jet3dcorr[bin], hmc_eec[bin]);
 
                 h_eec_mcreco_truth_ratio_whf[bin]->Divide(hmcreco_eec_whf[bin], hmc_eec_whf[bin]);
@@ -442,6 +488,9 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 hmcreco_eec_wohf[bin]->Write();
                 h_eec_mcreco_truth_ratio_wohf[bin]->Write();
                 
+                hmcreco_eec_jet2dcorr[bin]->Write();
+                h_eec_mcreco_jet2dcorr_truth_ratio[bin]->Write();
+
                 hmcreco_eec_jet3dcorr[bin]->Write();
                 h_eec_mcreco_jet3dcorr_truth_ratio[bin]->Write();
 
@@ -496,7 +545,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
 
                                 project_nominal_phase_space(h2_eec_smeared[i], hmcreco_eec_smeared[bin][i], bin + 1);
 
-                                hmcreco_eec_smeared[bin][i]->Scale(1./h1_jetpt_pseudodata->GetBinContent(bin + 1),"width");
+                                hmcreco_eec_smeared[bin][i]->Scale(1./h1_jet_2dcorr->GetBinContent(bin + 1),"width");
 
                                 h_eec_mcreco_average[bin]->Add(hmcreco_eec_smeared[bin][i]);
 
@@ -508,46 +557,30 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 }
 
                 // Average the non-closure across samples
-                TH1F* h_eec_mcreco_truth_ratio_average[ptbinsize]; 
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
-                        h_eec_mcreco_truth_ratio_average[bin] = new TH1F(Form("pseudodata_to_truth_eec%i_average",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
-                        
                         h_eec_mcreco_average[bin]->Scale(1./niter_ct);
 
                         h_eec_mcreco_average[bin]->Divide(hmc_eec[bin]);
 
                         h_eec_mcreco_average[bin]->Write(Form("pseudodata_to_truth_eec%i_average",bin));
 
-                        // for (int i = 0; i < niter_ct; i++)
-                        //         h_eec_mcreco_truth_ratio_average[bin]->Add(h_eec_mcreco_truth_ratio_smeared[bin][i]);
-                        
-                        // h_eec_mcreco_truth_ratio_average[bin]->Scale(1./niter_ct);
-
-                        // for (int i = 1; i <= h_eec_mcreco_truth_ratio_average[bin]->GetNbinsX(); i++) {
-                        //         h_eec_mcreco_truth_ratio_average[bin]->SetBinContent(i, h_eec_mcreco_truth_ratio_average[bin]->GetBinContent(i)/niter_ct);
-                        // }
-
-                        // h_eec_mcreco_truth_ratio_average[bin]->Write();
-
-                        h_eec_nonclosure_syst[bin] = (TH1F*) hmc_eec[bin]->Clone(Form("h_syst_variation%i",bin));
+                        h_eec_nonclosure_syst[bin] = (TH1F*) hmc_eec[bin]->Clone(Form("h_syst_variation_jet2dcorr%i",bin));
 
                         h_eec_nonclosure_syst[bin]->Divide(hmc_eec[bin]);
 
-                        // h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_truth_ratio_average[bin], -1);
-
                         h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_average[bin], -1);
 
-                        h_eec_nonclosure_syst[bin]->Write(Form("h_syst_variation%i",bin));
+                        h_eec_nonclosure_syst[bin]->Write(Form("h_syst_variation_jet2dcorr%i",bin));
                 }
         } else {
                 for (int bin = 0 ; bin < ptbinsize ; bin++){
-                        h_eec_nonclosure_syst[bin] = (TH1F*) hmc_eec[bin]->Clone(Form("h_syst_variation%i",bin));
+                        h_eec_nonclosure_syst[bin] = (TH1F*) hmc_eec[bin]->Clone(Form("h_syst_variation_jet2dcorr%i",bin));
 
                         h_eec_nonclosure_syst[bin]->Divide(hmc_eec[bin]);
 
                         h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_truth_ratio[bin], -1);
 
-                        h_eec_nonclosure_syst[bin]->Write(Form("h_syst_variation%i",bin));
+                        h_eec_nonclosure_syst[bin]->Write(Form("h_syst_variation_jet2dcorr%i",bin));
                 }
         }
 

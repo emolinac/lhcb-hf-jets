@@ -72,6 +72,28 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
         h1_jetpt_truth->Write("h1_jetpt_truth");
         h1_jetpt_data->Write("h1_jetpt_corrected");
         
+        std::cout << "############################## Unfolding 2D Jet distribution ##############################" << std::endl;
+        TH2D* h2_jet_data             = (TH2D*) file_data->Get("h2_HFptjetpt");  
+        TH2D* h2_jet_truth            = (TH2D*) file_truth->Get("h2_HFptjetpt");
+        TH2F* h2_purity_HFptjetpt     = (TH2F*) file_unfold->Get("purity_HFptjetpt");
+        TH2F* h2_efficiency_HFptjetpt = (TH2F*) file_unfold->Get("efficiency_HFptjetpt");
+
+        RooUnfoldResponse *response_2djet = (RooUnfoldResponse *)file_unfold->Get("Roo_response_HFptjetpt");
+
+        h2_jet_data->Multiply(h2_purity_HFptjetpt);
+
+        RooUnfoldBayes unfold_2djet(response_2djet, h2_jet_data, niter_njet);
+        
+        h2_jet_data = (TH2D *)unfold_2djet.Hreco();
+
+        h2_jet_data->Divide(h2_efficiency_HFptjetpt);
+
+        TH1F* h1_jet_2dcorr = new TH1F("h1_jet_2dcorr", "", ptbinsize, pt_binedges);
+
+        h1_jet_2dcorr = (TH1F*) h2_jet_data->ProjectionY();
+
+        h1_jet_2dcorr->Write("h1_jet_2dcorr");
+
         std::cout << "############################## Unfolding 3D Jet distribution ##############################" << std::endl;
         TH3D* h3_jet_data                = (TH3D*) file_data->Get("h3_HFptetajetpt");  
         TH3D* h3_jet_truth               = (TH3D*) file_truth->Get("h3_HFptetajetpt");
@@ -340,6 +362,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
         TH1F* hmc_eec_wohf[ptbinsize]; 
         TH1F* hdata_eec_wohf[ptbinsize]; 
         
+        TH1F* hdata_eec_jet2dcorr[ptbinsize]; 
         TH1F* hdata_eec_jet3dcorr[ptbinsize]; 
         
         TH1F* hmc_npair_weight[ptbinsize]; 
@@ -356,6 +379,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 hmc_eec_wohf[bin]        = new TH1F(Form("hmc_eec_wohf%i",bin)  , "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 hdata_eec_wohf[bin]      = new TH1F(Form("hdata_eec_wohf%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 
+                hdata_eec_jet2dcorr[bin] = new TH1F(Form("hdata_jet2dcorr_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 hdata_eec_jet3dcorr[bin] = new TH1F(Form("hdata_jet3dcorr_eec%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 
                 hmc_npair_weight[bin]    = new TH1F(Form("hmc_npair_weight%i",bin)  , "", nbin_weight, weight_binning);
@@ -363,6 +387,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 
                 set_histogram_style(hmc_eec[bin]            , corr_marker_color_jet_pt[bin], std_line_width-1, corr_marker_style_jet_pt[bin], std_marker_size+1);
                 set_histogram_style(hdata_eec[bin]          , corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
+                set_histogram_style(hdata_eec_jet2dcorr[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
                 set_histogram_style(hdata_eec_jet3dcorr[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
 
                 set_histogram_style(hmc_eec_whf[bin]        , corr_marker_color_jet_pt[bin], std_line_width-1, corr_marker_style_jet_pt[bin], std_marker_size+1);
@@ -373,6 +398,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
 
                 project_nominal_phase_space(h2_eec_truth, hmc_eec[bin]            , bin + 1);
                 project_nominal_phase_space(h2_eec      , hdata_eec[bin]          , bin + 1);
+                project_nominal_phase_space(h2_eec      , hdata_eec_jet2dcorr[bin], bin + 1);
                 project_nominal_phase_space(h2_eec      , hdata_eec_jet3dcorr[bin], bin + 1);
 
                 project_nominal_phase_space(h2_eec_truth_whf, hmc_eec_whf[bin]  , bin + 1);
@@ -393,6 +419,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
 
                 hmc_eec[bin]->Scale(1./h1_jetpt_truth->GetBinContent(bin + 1),"width");
                 hdata_eec[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
+                hdata_eec_jet2dcorr[bin]->Scale(1./h1_jet_2dcorr->GetBinContent(bin + 1),"width");
                 hdata_eec_jet3dcorr[bin]->Scale(1./h1_jet_3dcorr->GetBinContent(bin + 1),"width");
 
                 hmc_eec_whf[bin]->Scale(1./h1_jetpt_truth->GetBinContent(bin + 1),"width");
@@ -413,6 +440,7 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 hmc_eec_wohf[bin]->Write();
                 hdata_eec_wohf[bin]->Write();
                 
+                hdata_eec_jet2dcorr[bin]->Write();
                 hdata_eec_jet3dcorr[bin]->Write();
                 
                 hmc_npair_weight[bin]->Write();
@@ -434,38 +462,45 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 TH1F* hdata_eec_nominal[ptbinsize]; 
                 TH1F* hdata_eec_nominal_whf[ptbinsize]; 
                 TH1F* hdata_eec_nominal_wohf[ptbinsize]; 
+                TH1F* hdata_eec_nominal_jet2dcorr[ptbinsize];  
                 TH1F* hdata_eec_nominal_jet3dcorr[ptbinsize]; 
 
                 TH1F* h_syst_variation[ptbinsize];
                 TH1F* h_syst_variation_whf[ptbinsize];
                 TH1F* h_syst_variation_wohf[ptbinsize];
+                TH1F* h_syst_variation_jet2dcorr[ptbinsize];
                 TH1F* h_syst_variation_jet3dcorr[ptbinsize];
                 
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
                         hdata_eec_nominal[bin]           = (TH1F*) f_nominal->Get(Form("hdata_eec%i", bin));
                         hdata_eec_nominal_whf[bin]       = (TH1F*) f_nominal->Get(Form("hdata_eec_whf%i", bin));
                         hdata_eec_nominal_wohf[bin]      = (TH1F*) f_nominal->Get(Form("hdata_eec_wohf%i", bin));
+                        hdata_eec_nominal_jet2dcorr[bin] = (TH1F*) f_nominal->Get(Form("hdata_jet2dcorr_eec%i", bin));
                         hdata_eec_nominal_jet3dcorr[bin] = (TH1F*) f_nominal->Get(Form("hdata_jet3dcorr_eec%i", bin));
 
                         h_syst_variation[bin]           = new TH1F(Form("h_syst_variation%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                         h_syst_variation_whf[bin]       = new TH1F(Form("h_syst_variation_whf%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                         h_syst_variation_wohf[bin]      = new TH1F(Form("h_syst_variation_wohf%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
+                        h_syst_variation_jet2dcorr[bin] = new TH1F(Form("h_syst_variation_jet2dcorr%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                         h_syst_variation_jet3dcorr[bin] = new TH1F(Form("h_syst_variation_jet3dcorr%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
 
                         h_syst_variation[bin]->Add(hdata_eec_nominal[bin], hdata_eec[bin], 1., -1.);
                         h_syst_variation_whf[bin]->Add(hdata_eec_nominal_whf[bin], hdata_eec_whf[bin], 1., -1.);
                         h_syst_variation_wohf[bin]->Add(hdata_eec_nominal_wohf[bin], hdata_eec_wohf[bin], 1., -1.);
+                        h_syst_variation_jet2dcorr[bin]->Add(hdata_eec_nominal_jet2dcorr[bin], hdata_eec_jet2dcorr[bin], 1., -1.);
                         h_syst_variation_jet3dcorr[bin]->Add(hdata_eec_nominal_jet3dcorr[bin], hdata_eec_jet3dcorr[bin], 1., -1.);
                         
                         h_syst_variation[bin]->Divide(hdata_eec_nominal[bin]);
                         h_syst_variation_whf[bin]->Divide(hdata_eec_nominal_whf[bin]);
                         h_syst_variation_wohf[bin]->Divide(hdata_eec_nominal_wohf[bin]);
+                        h_syst_variation_jet2dcorr[bin]->Divide(hdata_eec_nominal_jet2dcorr[bin]);
                         h_syst_variation_jet3dcorr[bin]->Divide(hdata_eec_nominal_jet3dcorr[bin]);
 
                         file_write->cd();
                         h_syst_variation[bin]->Write();
                         h_syst_variation_whf[bin]->Write();
                         h_syst_variation_wohf[bin]->Write();
+                        h_syst_variation_jet2dcorr[bin]->Write();
                         h_syst_variation_jet3dcorr[bin]->Write();
                         f_nominal->cd();
                 }

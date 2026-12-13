@@ -214,7 +214,7 @@ void macro_print_pairs_kinematics()
         // l->AddEntry(h_eec_data, "data","p");
         
         // hs->Draw("NOSTACK");
-        // hs->SetTitle(";#it{R_{L}};Normalized distributions");
+        // hs->SetTitle(";#it{R}_{L};Normalized distributions");
 
         // l->Draw("same");
 
