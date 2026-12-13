@@ -1,0 +1,622 @@
+/*
+   This macro creates a tree from a MC ROOT file that stores "TRUTH" Monte Carlo variables
+*/
+
+#include <iostream>
+#include <TCanvas.h>
+#include <vector>
+
+#include "fastjet/ClusterSequence.hh"
+// #include "fastjet/contrib/SoftDrop.hh"
+
+#include "Settings.h"
+
+#include "../Helpers_IC.h"
+#include "../include/analysis-constants.h"
+#include "../include/analysis-binning.h"
+#include "../include/analysis-cuts.cpp"
+#include "../include/analysis-cuts.h"
+#include "../include/directories.h"
+#include "../include/names.h"
+#include "../include/TBJetsMCMagDown.h"
+#include "../include/TBJetsMCMagDown.C"
+
+using namespace fastjet;
+using namespace std;
+
+// All events: -1
+void MakeVarTreeMCMagDown(int NumEvts_user = -1) 
+{    
+        TBenchmark* benchmark = new TBenchmark();
+        benchmark->Start("MakeVarTreeMC");
+
+        int NumEvts      = NumEvts_user;
+        int NumEvtsTruth = NumEvts_user;
+        
+        int flavor     = 5; // beauty
+        int HF_pdgcode = -999;
+
+        double mass_num;
+
+        TString RecoHF = "OnlyOneRecoHF";
+
+        if (flavor == 5) {
+                mass_num   = 4.2;
+                HF_pdgcode = 521;
+        } else if (flavor == 4) {
+                mass_num   = 1.25;
+                HF_pdgcode = 421;
+        } else if (flavor == 1) {
+                mass_num      = 0.001;
+                followHardest = true; 
+        }
+
+        JetDefinition jet_def(cambridge_algorithm, JetDefinition::max_allowable_R);
+        JetDefinition WTA(cambridge_algorithm, JetDefinition::max_allowable_R, WTA_pt_scheme);
+
+        vector<float> pair_rl, pair_weight, pair_chargeprod, pair_has_hf;
+        
+        vector<PseudoJet> jetdtrs, meas_jetdtrs;
+
+        double WTA_true_dist;
+        double WTA_reco_dist;
+
+        TBJetsMCMagDown Tree;
+    
+        cout << "Total number of events = " << Tree.fChain->GetEntries() << endl;
+        
+        if (NumEvts == -1)
+                NumEvts = Tree.fChain->GetEntries();
+
+        TFile f((output_folder + namef_ntuple_mc_magdown).c_str(), "RECREATE");
+        
+        // FF(z) Histograms 
+        TH1D *h1_z_truth   = new TH1D("z_truth"  , "", 80, 0.0, 1.01);
+        TH1D *h1_z_truth_b = new TH1D("z_truth_b", "", 80, 0.0, 1.01);
+        TH1D *h1_z_truth_g = new TH1D("z_truth_g", "", 80, 0.0, 1.01);
+
+        // Truth Variables (from Truth Tree)
+        double jet_pt, jet_eta, meas_jet_pt, meas_jet_eta;
+        double jet_px, jet_py, jet_pz, jet_e;
+        double HF_px, HF_py, HF_pz, HF_e;
+        double HF_pt;
+        double jet_rap, meas_jet_rap;
+        double K_px, K_py, K_pz, K_e;
+        double mup_px, mup_py, mup_pz, mup_e;
+        double mum_px, mum_py, mum_pz, mum_e;
+
+        // Reco Variables (from Truth Tree)
+        double meas_jet_px, meas_jet_py, meas_jet_pz, meas_jet_e;
+        double meas_mup_px, meas_mup_py, meas_mup_pz, meas_mup_e;
+        double meas_mum_px, meas_mum_py, meas_mum_pz, meas_mum_e;
+        double meas_K_px, meas_K_py, meas_K_pz, meas_K_e;
+        double meas_HF_px, meas_HF_py, meas_HF_pz, meas_HF_e;
+        double meas_HF_pt;
+
+        double jet_pt_recotruthratio, HF_pt_recotruthratio;
+
+        int nsplits, ndtrs;
+        int meas_nsplits, meas_ndtrs;
+        int GluonTag, nTracks;
+        int NumHFHads, eventNumber;
+        int NumDtrRecoHF;
+
+        double ndtrs_mc;
+        double ndtrs_mcreco;
+
+        bool hasRecoHF;
+        bool hasbbbar;
+        bool isSingle_tr_Bjet;
+        bool isPhoton_tr_Bjet;
+
+        bool truthHF_in_truthJet;
+        bool recoHF_in_matchedRecoJet;
+
+        // TLorentzVector
+        TTree *BTree = new TTree("BTree", "B-jets Tree Variables");
+        
+        BTree->Branch("eventNumber", &eventNumber);
+
+        BTree->Branch("pair_rl"        , &pair_rl);
+        BTree->Branch("pair_weight"    , &pair_weight);
+        BTree->Branch("pair_chargeprod", &pair_chargeprod);
+        BTree->Branch("pair_has_hf"    , &pair_has_hf);
+        
+        BTree->Branch("jet_pt", &jet_pt);
+        BTree->Branch("jet_eta", &jet_eta);
+        BTree->Branch("jet_rap", &jet_rap);
+        BTree->Branch("jet_px", &jet_px);
+        BTree->Branch("jet_py", &jet_py);
+        BTree->Branch("jet_pz", &jet_pz);
+        BTree->Branch("jet_e" , &jet_e);
+
+        BTree->Branch("HF_px", &HF_px);
+        BTree->Branch("HF_py", &HF_py);
+        BTree->Branch("HF_pz", &HF_pz);
+        BTree->Branch("HF_e", &HF_e);
+        BTree->Branch("HF_pt", &HF_pt);
+
+        BTree->Branch("mum_px", &mum_px);
+        BTree->Branch("mum_py", &mum_py);
+        BTree->Branch("mum_pz", &mum_pz);
+        BTree->Branch("mum_e", &mum_e);
+        BTree->Branch("mup_px", &mup_px);
+        BTree->Branch("mup_py", &mup_py);
+        BTree->Branch("mup_pz", &mup_pz);
+        BTree->Branch("mup_e", &mup_e);
+        BTree->Branch("K_px", &K_px);
+        BTree->Branch("K_py", &K_py);
+        BTree->Branch("K_pz", &K_pz);
+        BTree->Branch("K_e", &K_e);
+
+        BTree->Branch("meas_jet_pt", &meas_jet_pt);
+        BTree->Branch("meas_jet_eta", &meas_jet_eta);
+        BTree->Branch("meas_jet_rap", &meas_jet_rap);
+        BTree->Branch("meas_jet_px", &meas_jet_px);
+        BTree->Branch("meas_jet_py", &meas_jet_py);
+        BTree->Branch("meas_jet_pz", &meas_jet_pz);
+        BTree->Branch("meas_jet_e", &meas_jet_e);
+
+        BTree->Branch("meas_HF_px", &meas_HF_px);
+        BTree->Branch("meas_HF_py", &meas_HF_py);
+        BTree->Branch("meas_HF_pz", &meas_HF_pz);
+        BTree->Branch("meas_HF_e", &meas_HF_e);
+        BTree->Branch("meas_HF_pt", &meas_HF_pt);
+
+        BTree->Branch("meas_mum_px", &meas_mum_px);
+        BTree->Branch("meas_mum_py", &meas_mum_py);
+        BTree->Branch("meas_mum_pz", &meas_mum_pz);
+        BTree->Branch("meas_mum_e", &meas_mum_e);
+        BTree->Branch("meas_mup_px", &meas_mup_px);
+        BTree->Branch("meas_mup_py", &meas_mup_py);
+        BTree->Branch("meas_mup_pz", &meas_mup_pz);
+        BTree->Branch("meas_mup_e", &meas_mup_e);
+        BTree->Branch("meas_K_px", &meas_K_px);
+        BTree->Branch("meas_K_py", &meas_K_py);
+        BTree->Branch("meas_K_pz", &meas_K_pz);
+        BTree->Branch("meas_K_e", &meas_K_e);
+
+        BTree->Branch("jet_pt_recotruthratio", &jet_pt_recotruthratio);
+        BTree->Branch("HF_pt_recotruthratio", &HF_pt_recotruthratio);
+        BTree->Branch("GluonTag", &GluonTag);
+        BTree->Branch("nTracks", &nTracks);
+        BTree->Branch("hasbbbar", &hasbbbar);
+        BTree->Branch("NumHFHads", &NumHFHads);
+        BTree->Branch("NumDtrRecoHF", &NumDtrRecoHF);
+        BTree->Branch("hasRecoHF", &hasRecoHF);
+        BTree->Branch("isSingle_tr_Bjet", &isSingle_tr_Bjet);
+        BTree->Branch("isPhoton_tr_Bjet", &isPhoton_tr_Bjet);
+        BTree->Branch("ndtrs_mc",     &ndtrs_mc);
+        BTree->Branch("ndtrs_mcreco", &ndtrs_mcreco);
+        
+        BTree->Branch("WTA_true_dist", &WTA_true_dist);
+        BTree->Branch("WTA_reco_dist", &WTA_reco_dist);
+
+        BTree->Branch("truthHF_in_truthJet"     , &truthHF_in_truthJet);
+        BTree->Branch("recoHF_in_matchedRecoJet", &recoHF_in_matchedRecoJet);
+
+        // Event loop
+        int eventNum;
+        unsigned long long last_eventNum = 0;
+        int events = 0;
+
+        bool maxjetpT_found = false;
+        int NumRecoHF = 0;
+
+        int cut_HFdR = 0;
+        
+        int Num_Single_tr_Bjet = 0;
+        int Num_Photon_tr_Bjet = 0;
+
+        TLorentzVector HFjet, recojet, meas_HFjet, HFmeson, mup, mum, Kmeson, Jpsi;
+        TLorentzVector meas_Zdtr3, meas_mup, meas_mum, meas_HFmeson, meas_Kmeson;
+        TLorentzVector h1, h2;
+        TLorentzVector WTA_true_axis;
+        TLorentzVector WTA_reco_axis;
+
+        ClusterSequence WTA_true_jets;
+        ClusterSequence WTA_reco_jets;
+        PseudoJet WTA_true_jet;
+        PseudoJet WTA_reco_jet;
+                
+        // NOTE: Stripping cuts are not applied at truth level! 
+        int nRecoHFoutsideJet = 0;
+        int nTruthHFJet = 0;
+
+        for (int ev = 0; ev < NumEvts; ev++) {
+                truthHF_in_truthJet = false;
+                recoHF_in_matchedRecoJet = false;
+
+                pair_rl.clear();
+                pair_weight.clear();
+                pair_chargeprod.clear();
+                pair_has_hf.clear();
+                
+                jetdtrs.clear();
+                meas_jetdtrs.clear();
+
+                Tree.GetEntry(ev);
+
+                if (ev%10000 == 0) {
+                        double percentage = 100.*ev/NumEvts;
+                        std::cout<<"\r"<<percentage<<"\% jets processed."<< std::flush;
+                }
+
+                if (ev != 0)
+                        if (last_eventNum == Tree.eventNumber)
+                                continue;
+
+                events++;
+
+                if (Tree.nPVs > 1) 
+                        continue;
+
+                mup.SetPxPyPzE(Tree.MCJet_truth_mup_PX / 1000.,
+                               Tree.MCJet_truth_mup_PY / 1000.,
+                               Tree.MCJet_truth_mup_PZ / 1000.,
+                               Tree.MCJet_truth_mup_PE / 1000.);
+
+                if (!apply_muon_cuts(mup.Pt()))
+                        continue;
+                
+                mum.SetPxPyPzE(Tree.MCJet_truth_mum_PX / 1000.,
+                               Tree.MCJet_truth_mum_PY / 1000.,
+                               Tree.MCJet_truth_mum_PZ / 1000.,
+                               Tree.MCJet_truth_mum_PE / 1000.);
+
+                if (!apply_muon_cuts(mum.Pt()))
+                        continue;
+                
+                Kmeson.SetPxPyPzE(Tree.MCJet_truth_K_PX / 1000.,
+                                  Tree.MCJet_truth_K_PY / 1000.,
+                                  Tree.MCJet_truth_K_PZ / 1000.,
+                                  Tree.MCJet_truth_K_PE / 1000.);
+
+                if (!apply_kaon_cuts(Kmeson.Pt()))
+                        continue;
+
+                HFjet.SetPxPyPzE(Tree.MCJet_PX / 1000.,
+                                 Tree.MCJet_PY / 1000.,
+                                 Tree.MCJet_PZ / 1000.,
+                                 Tree.MCJet_PE / 1000.);
+
+                if (!apply_jet_cuts(HFjet.Rapidity(), HFjet.Pt()))
+                        continue;
+
+                //HFmeson = mup + mum + Kmeson;
+                HFmeson.SetPxPyPzE(Tree.MCJet_truth_B_PX / 1000.,
+                                   Tree.MCJet_truth_B_PY / 1000.,
+                                   Tree.MCJet_truth_B_PZ / 1000.,
+                                   Tree.MCJet_truth_B_PE / 1000.);        
+                
+                Jpsi = mup + mum;
+
+                double HF_jet_truedR = static_cast < TLorentzVector > (HFmeson).DeltaR(HFjet, true);
+
+                if (HF_jet_truedR > jetradius) 
+                        continue;
+                else
+                        truthHF_in_truthJet = true;
+        
+                meas_HFjet.SetPxPyPzE(Tree.MCJet_recojet_PX / 1000.,
+                                      Tree.MCJet_recojet_PY / 1000.,
+                                      Tree.MCJet_recojet_PZ / 1000.,
+                                      Tree.MCJet_recojet_PE / 1000.);
+
+                double matched_mup_e = std::sqrt(pow(Tree.MCJet_truth_match_mup_PX, 2) +
+                                                 pow(Tree.MCJet_truth_match_mup_PY, 2) +
+                                                 pow(Tree.MCJet_truth_match_mup_PZ, 2));
+                
+                meas_mup.SetPxPyPzE(Tree.MCJet_truth_match_mup_PX / 1000.,
+                                    Tree.MCJet_truth_match_mup_PY / 1000.,
+                                    Tree.MCJet_truth_match_mup_PZ / 1000.,
+                                    matched_mup_e / 1000.);
+                
+                double matched_mum_e = std::sqrt(pow(Tree.MCJet_truth_match_mum_PX, 2) +
+                                                 pow(Tree.MCJet_truth_match_mum_PY, 2) +
+                                                 pow(Tree.MCJet_truth_match_mum_PZ, 2));
+                
+                meas_mum.SetPxPyPzE(Tree.MCJet_truth_match_mum_PX / 1000.,
+                                    Tree.MCJet_truth_match_mum_PY / 1000.,
+                                    Tree.MCJet_truth_match_mum_PZ / 1000.,
+                                    matched_mum_e / 1000.);
+                
+                double matched_K_e = std::sqrt(pow(Tree.MCJet_truth_match_K_PX, 2) +
+                                               pow(Tree.MCJet_truth_match_K_PY, 2) +
+                                               pow(Tree.MCJet_truth_match_K_PZ, 2));
+                
+                meas_Kmeson.SetPxPyPzE(Tree.MCJet_truth_match_K_PX / 1000.,
+                                       Tree.MCJet_truth_match_K_PY / 1000.,
+                                       Tree.MCJet_truth_match_K_PZ / 1000.,
+                                       matched_K_e / 1000.);
+
+                meas_HFmeson = meas_mup + meas_mum + meas_Kmeson;
+
+                hasbbbar = false;
+                
+                if (Tree.hasb && Tree.hasbbar)
+                        hasbbbar = true;
+                
+                bool hasHFhadron = false;
+                bool hasJpsi     = false;
+                bool isGluonJet  = false;
+                bool hasbquark   = false;
+                bool hasbbar     = false;
+                
+                GluonTag     = false;
+                NumHFHads    = 0;
+                NumDtrRecoHF = 0;
+                
+                int quark_pdg = -999;
+
+                // Loop to determine particles to be reclustered
+                for (int h1_index = 0; h1_index < Tree.MCJet_Dtr_nmcdtrs; h1_index++) {
+                        h1.SetPxPyPzE(Tree.MCJet_Dtr_PX[h1_index] / 1000.,
+                                        Tree.MCJet_Dtr_PY[h1_index] / 1000.,
+                                        Tree.MCJet_Dtr_PZ[h1_index] / 1000.,
+                                        Tree.MCJet_Dtr_E[h1_index]  / 1000.);
+
+                        if (std::abs(Tree.MCJet_Dtr_ID[h1_index]) != HF_pdgcode && 
+                            !apply_particle_momentum_cuts(h1.P(),
+                                                          h1.Pt(),
+                                                          h1.Rapidity()))
+                                continue;
+
+                        // Check for HF branch and jet dtr
+                        if (std::abs(Tree.MCJet_Dtr_ID[h1_index]) == HF_pdgcode) {
+                                if (std::fabs(h1.Px() - HFmeson.Px()) < 1e-2 && std::fabs(h1.Py() - HFmeson.Py()) < 1e-2) {
+                                        NumHFHads++;
+                                        hasHFhadron = true;
+
+                                        // This is the signal, follow it during reclustering
+                                        jetdtrs.push_back(PseudoJet(Tree.MCJet_Dtr_PX[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_PY[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_PZ[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_E[h1_index]  / 1000.));
+
+                                        jetdtrs.back().set_user_info(new MyInfo(Tree.MCJet_Dtr_ID[h1_index]));
+                                } else {
+                                        NumHFHads++;
+                                        
+                                        // If this is another 521 (Bmeson) that didn't decay to Jpsi K
+                                        // do not follow it during reclustering, set ID to -999
+                                        jetdtrs.push_back(PseudoJet(Tree.MCJet_Dtr_PX[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_PY[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_PZ[h1_index] / 1000.,
+                                                                    Tree.MCJet_Dtr_E[h1_index]  / 1000.));
+                                        
+                                        jetdtrs.back().set_user_info(new MyInfo(-999));
+                                }
+                        } else {
+                                jetdtrs.push_back(PseudoJet(Tree.MCJet_Dtr_PX[h1_index] / 1000.,
+                                                            Tree.MCJet_Dtr_PY[h1_index] / 1000.,
+                                                            Tree.MCJet_Dtr_PZ[h1_index] / 1000.,
+                                                            Tree.MCJet_Dtr_E[h1_index]  / 1000.));
+
+                                jetdtrs.back().set_user_info(new MyInfo(Tree.MCJet_Dtr_ID[h1_index]));
+                        }
+
+                        if (Tree.MCJet_Dtr_TopMotherID[h1_index] == 5)
+                                hasbquark = true;
+
+                        if (Tree.MCJet_Dtr_TopMotherID[h1_index] == -5)
+                                hasbbar = true;
+                }
+                
+                // Veto events that don't have a B meson
+                if (!hasHFhadron)
+                        continue;
+
+                double HF_jet_measdR = static_cast < TLorentzVector > (meas_HFmeson).DeltaR(meas_HFjet, true); 
+                
+                if (HF_jet_measdR > jetradius)
+                        nRecoHFoutsideJet++;
+                else
+                        recoHF_in_matchedRecoJet = true;
+
+                nTruthHFJet++;
+
+                // Check WTA Truth
+                WTA_true_jets = ClusterSequence(jetdtrs, WTA);
+
+                WTA_true_jet = sorted_by_pt(WTA_true_jets.inclusive_jets())[0];
+                
+                WTA_true_axis.SetPxPyPzE(WTA_true_jet.px(), WTA_true_jet.py(), WTA_true_jet.pz(), WTA_true_jet.e());
+                WTA_true_dist = HFmeson.DeltaR(WTA_true_axis, true);
+
+                for (int h1_index = 0; h1_index < Tree.MCJet_Dtr_nmcdtrs; h1_index++) {
+                        if (std::abs(Tree.MCJet_Dtr_ID[h1_index]) < 100)
+                                continue;
+
+                        h1.SetPxPyPzE(Tree.MCJet_Dtr_PX[h1_index] / 1000.,
+                                      Tree.MCJet_Dtr_PY[h1_index] / 1000.,
+                                      Tree.MCJet_Dtr_PZ[h1_index] / 1000.,
+                                      Tree.MCJet_Dtr_E[h1_index]  / 1000.);
+
+                        if (std::abs(Tree.MCJet_Dtr_ID[h1_index]) != HF_pdgcode && 
+                            !apply_chargedparticle_momentum_cuts(Tree.MCJet_Dtr_ThreeCharge[h1_index],
+                                                                 h1.P(),
+                                                                 h1.Pt(),
+                                                                 h1.Rapidity()))
+                                continue;
+                        
+                        for (int h2_index = h1_index + 1; h2_index < Tree.MCJet_Dtr_nmcdtrs; h2_index++) {
+                                if (std::abs(Tree.MCJet_Dtr_ID[h2_index]) < 100)
+                                        continue;
+
+                                h2.SetPxPyPzE(Tree.MCJet_Dtr_PX[h2_index] / 1000.,
+                                              Tree.MCJet_Dtr_PY[h2_index] / 1000.,
+                                              Tree.MCJet_Dtr_PZ[h2_index] / 1000.,
+                                              Tree.MCJet_Dtr_E[h2_index]  / 1000.);
+                        
+                                if (std::abs(Tree.MCJet_Dtr_ID[h2_index]) != HF_pdgcode && 
+                                    !apply_chargedparticle_momentum_cuts(Tree.MCJet_Dtr_ThreeCharge[h2_index],
+                                                                         h2.P(),
+                                                                         h2.Pt(),
+                                                                         h2.Rapidity()))
+                                        continue;
+
+                                double h1_charge = Tree.MCJet_Dtr_ThreeCharge[h1_index] / 3.;
+                                double h2_charge = Tree.MCJet_Dtr_ThreeCharge[h2_index] / 3.;
+
+                                pair_rl.push_back(h2.DeltaR(h1, true));
+                                pair_weight.push_back(h1.Pt() * h2.Pt() / (HFjet.Pt() * HFjet.Pt()));
+                                pair_chargeprod.push_back(h1_charge * h2_charge);
+
+                                double is_hfpair = (std::abs(Tree.MCJet_Dtr_ID[h1_index]) == HF_pdgcode ||
+                                                    std::abs(Tree.MCJet_Dtr_ID[h2_index]) == HF_pdgcode) ? 1 : 0;
+
+                                pair_has_hf.push_back(is_hfpair);
+                        }
+                }
+
+                if (hasbquark && hasbbar)
+                        GluonTag = true;
+                        
+                hasRecoHF = false;
+                
+                int NumHFinRecoJet = 0;
+                
+                // NOTE : Check if the reco HFJet has the HF Meson inside
+                for (int h1_index = 0; h1_index < Tree.MCJet_recojet_nrecodtrs; h1_index++) {
+                        double trchi2ndf = Tree.MCJet_recojet_Dtr_TrackChi2[h1_index] / Tree.MCJet_recojet_Dtr_TrackNDF[h1_index];
+
+                        h1.SetPxPyPzE(Tree.MCJet_recojet_Dtr_PX[h1_index] / 1000.,
+                                      Tree.MCJet_recojet_Dtr_PY[h1_index] / 1000.,
+                                      Tree.MCJet_recojet_Dtr_PZ[h1_index] / 1000.,
+                                      Tree.MCJet_recojet_Dtr_E[h1_index]  / 1000.);
+
+                        if (std::abs(Tree.MCJet_recojet_Dtr_ID[h1_index]) != HF_pdgcode && 
+                            !apply_particle_cuts(h1.P(),
+                                                 h1.Pt(),
+                                                 trchi2ndf,
+                                                 Tree.MCJet_recojet_Dtr_ProbNNghost[h1_index],
+                                                 h1.Rapidity()))
+                                continue;
+
+                        meas_jetdtrs.push_back(PseudoJet(Tree.MCJet_recojet_Dtr_PX[h1_index] / 1000.,
+                                                         Tree.MCJet_recojet_Dtr_PY[h1_index] / 1000.,
+                                                         Tree.MCJet_recojet_Dtr_PZ[h1_index] / 1000.,
+                                                         Tree.MCJet_recojet_Dtr_E[h1_index]  / 1000.));
+
+                        meas_jetdtrs.back().set_user_info(new MyInfo(Tree.MCJet_recojet_Dtr_ID[h1_index]));
+                        
+                        if (abs(Tree.MCJet_recojet_Dtr_ID[h1_index]) == HF_pdgcode) {
+                                meas_HFmeson.SetPxPyPzE(h1.Px(), h1.Py(), h1.Pz(), h1.E());
+                                
+                                NumDtrRecoHF++;
+                                NumHFinRecoJet++;
+                                
+                                hasRecoHF = true;
+                                
+                                if (NumHFinRecoJet == 2)
+                                        cout<< "Found two +-521 in reco jet: " << Tree.MCJet_recojet_Dtr_ID[h1_index] << endl;
+                        }
+                }
+
+                if (static_cast < TLorentzVector > (meas_HFmeson).DeltaR(meas_HFjet, true) > jetradius) 
+                        hasRecoHF = false;
+
+                if (hasRecoHF)
+                        NumRecoHF++;
+
+                // Check WTA reco
+                if (meas_jetdtrs.size() > 0) {
+                        WTA_reco_jets = ClusterSequence(meas_jetdtrs, WTA);
+
+                        WTA_reco_jet = sorted_by_pt(WTA_reco_jets.inclusive_jets())[0];
+                        
+                        WTA_reco_axis.SetPxPyPzE(WTA_reco_jet.px(), WTA_reco_jet.py(), WTA_reco_jet.pz(), WTA_reco_jet.e());
+                        WTA_reco_dist = meas_HFmeson.DeltaR(WTA_reco_axis, true);
+                } else {
+                        WTA_reco_dist = -999;
+                }
+
+                // Calculate jet substructure kinematical variables
+                TVector3 HF_meson = HFmeson.Vect();
+                TVector3 HF_jet   = HFjet.Vect();
+                
+                jet_pt_recotruthratio = meas_HFjet.Pt()/HFjet.Pt();
+                HF_pt_recotruthratio  = meas_HFmeson.Pt()/HFmeson.Pt();
+
+                jet_pt  = HFjet.Pt();
+                jet_eta = HFjet.Eta();
+                jet_rap = HFjet.Rapidity();
+                
+                jet_px = HFjet.Px();
+                jet_py = HFjet.Py();
+                jet_pz = HFjet.Pz();
+                jet_e  = HFjet.E();
+
+                mum_px = mum.Px();
+                mum_py = mum.Py();
+                mum_pz = mum.Pz();
+                mum_e  = mum.E();
+                
+                mup_px = mup.Px();
+                mup_py = mup.Py();
+                mup_pz = mup.Pz();
+                mup_e  = mup.E();
+                
+                K_px = Kmeson.Px();
+                K_py = Kmeson.Py();
+                K_pz = Kmeson.Pz();
+                K_e  = Kmeson.E();
+
+                HF_px = HFmeson.Px();
+                HF_py = HFmeson.Py();
+                HF_pz = HFmeson.Pz();
+                HF_e  = HFmeson.E();
+                HF_pt = HFmeson.Pt();
+                
+                meas_jet_pt  = meas_HFjet.Pt();
+                meas_jet_eta = meas_HFjet.Eta();
+                meas_jet_rap = meas_HFjet.Rapidity();
+
+                meas_jet_px = meas_HFjet.Px();
+                meas_jet_py = meas_HFjet.Py();
+                meas_jet_pz = meas_HFjet.Pz();
+                meas_jet_e  = meas_HFjet.E();
+
+                meas_HF_pt = meas_HFmeson.Pt();
+                meas_HF_px = meas_HFmeson.Px();
+                meas_HF_py = meas_HFmeson.Py();
+                meas_HF_pz = meas_HFmeson.Pz();
+                meas_HF_e  = meas_HFmeson.E();
+
+                meas_mum_px = meas_mum.Px();
+                meas_mum_py = meas_mum.Py();
+                meas_mum_pz = meas_mum.Pz();
+                meas_mum_e  = meas_mum.E();
+                
+                meas_mup_px = meas_mup.Px();
+                meas_mup_py = meas_mup.Py();
+                meas_mup_pz = meas_mup.Pz();
+                meas_mup_e  = meas_mup.E();
+                
+                meas_K_px = meas_Kmeson.Px();
+                meas_K_py = meas_Kmeson.Py();
+                meas_K_pz = meas_Kmeson.Pz();
+                meas_K_e  = meas_Kmeson.E();
+
+                ndtrs_mc = Tree.MCJet_Dtr_nmcdtrs;
+                ndtrs_mcreco = Tree.MCJet_recojet_nrecodtrs;
+                
+                nTracks = Tree.nTracks; 
+
+                last_eventNum = Tree.eventNumber;
+                eventNumber   = Tree.eventNumber;
+
+                BTree->Fill();
+        }
+
+        cout << "Total number of events processed = " << events << endl;
+        cout << "NumRecoHF         = " << NumRecoHF << endl;
+        cout << "NumTruthHF        = " << nTruthHFJet << endl;
+        cout << "nRecoHFoutsideJet = " << nRecoHFoutsideJet << endl;
+        
+        f.Write();
+        f.Close();
+
+        benchmark->Show("MakeVarTreeMC");
+}

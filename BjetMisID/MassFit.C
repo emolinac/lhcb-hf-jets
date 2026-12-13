@@ -92,7 +92,7 @@ void MassFit()
         BTree->SetBranchAddress("TOS", &TOS);
 
         float mass_low = 5.15;
-        float mass_high = 5.55; // note: originally 5.6, must not be that important
+        float mass_high = 5.6; // note: originally 5.6, must not be that important, Note2: reutnr to 5.6
         double jpsiMass = 3.096916;
 
         vector<TH1D *> h1_mass_HFpt;

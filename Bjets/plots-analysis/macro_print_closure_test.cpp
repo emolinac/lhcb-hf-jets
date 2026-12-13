@@ -18,20 +18,36 @@
 #include "../../include/utils-visual.cpp"
 #include "../../include/utils-visual.h"
 
+// double size_xlabel_text = 33;
+// double size_ylabel_text = 33;
+
+// double size_xtitle_text = 35;
+// double size_ytitle_text = 35;
+
+// double size_legend_text = 30;
+
+// double size_latex_tag = 35;
+
+// double xtitle_offset = 1.25;
+// double ytitle_offset = 1.50;
+
+using namespace std;
+
+void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetpt_2, TLegend* l0, TLegend* l1, TLegend* l2, TLatex* lhcb_print);
+
+// // Visual specs
 double size_xlabel_text = 33;
 double size_ylabel_text = 33;
 
 double size_xtitle_text = 35;
 double size_ytitle_text = 35;
 
-double size_legend_text = 30;
+double size_legend_text = 32;
 
 double size_latex_tag = 35;
 
-double xtitle_offset = 1.25;
+double xtitle_offset = 1.0;
 double ytitle_offset = 1.50;
-
-using namespace std;
 
 void macro_print_closure_test()
 {
@@ -43,52 +59,156 @@ void macro_print_closure_test()
         gStyle->SetLegendTextSize(size_legend_text);
         gStyle->SetEndErrorSize(10);
 
-        TFile *f = new TFile((output_folder + "bjets_closuretest_eec.root").c_str());
+        TFile *f = new TFile((output_folder + "bjets_closuretest_eec_weightbinning.root").c_str());
 
         TH1F* h_ct[ptbinsize];
-        THStack* hs = new THStack();
-        TLegend* l = new TLegend(0.65,0.7,0.90 - gPad->GetRightMargin(),1- gPad->GetTopMargin());
+        TLatex* lhcbprint = new TLatex();
+        THStack* hs[ptbinsize];
+        TLegend* l[ptbinsize];
+        double l_xcoord[3][2] = {{0.52, 0.80}, {0.425, 0.705}, {0.35, 0.63}};
+        double l_ycoord[3][2] = {{0.67, 0.90}, {0.67, 0.90}, {0.67, 0.90}};
 
         for (int bin = 0 ; bin < ptbinsize ; bin++) {
                 if (bin < 4)
                         continue;
 
-                h_ct[bin] = (TH1F*) f->Get(Form("pseudodata_to_truth_eec%i",bin));
+                hs[bin] = new THStack();
+
+                l[bin] = new TLegend(l_xcoord[bin-4][0], 0.8, l_xcoord[bin-4][1], l_ycoord[bin-4][1]);
+                l[bin]->SetHeader(Form("%.0f < #it{p}_{T, jet} < %.0f GeV",pt_binedges[bin], pt_binedges[bin + 1]));
+
+                h_ct[bin] = (TH1F*) f->Get(Form("pseudodata_to_truth_eec%i_average",bin));
 
                 set_histogram_style(h_ct[bin], corr_marker_color_jet_pt[bin], std_line_width, corr_marker_style_jet_pt[bin], std_marker_size+1);
 
-                hs->Add(h_ct[bin], "E1 P X0");
-                l->AddEntry(h_ct[bin],Form("%.1f<p_{T,jet}<%.1f GeV", pt_binedges[bin], pt_binedges[bin + 1]),"p");
+                hs[bin]->Add(h_ct[bin], "E X0");
+                // l->AddEntry(h_ct[bin],Form("%.1f<p_{T,jet}<%.1f GeV", pt_binedges[bin], pt_binedges[bin + 1]),"p");
         }
 
-        hs->Draw("NOSTACK");
+        draw_three_pads_eec(hs[4], hs[5], hs[6], l[4], l[5], l[6], lhcbprint);
+}
+
+void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetpt_2, TLegend* l0, TLegend* l1, TLegend* l2, TLatex* lhcb_print)
+{
+        // Canvas size
+        TCanvas *c = new TCanvas("c", "Three Pads with Shared Y Axis", 1500, 600);
+
+        // Overall canvas-level margins in normalized coordinates
+        double leftMarginCanvas  = 0.07;
+        double rightMarginCanvas = 0.03;
+
+        // Equal plot/frame width for each pad
+        double frameWidth = (1.0 - leftMarginCanvas - rightMarginCanvas) / 3.0;
+
+        // Pad x boundaries
+        double x0 = 0.0;
+        double x1 = leftMarginCanvas + frameWidth;
+        double x2 = leftMarginCanvas + 2.0 * frameWidth;
+        double x3 = 1.0;
+
+        // Create pads with no gaps between them
+        TPad *pad1 = new TPad("pad1", "pad1", x0, 0.0, x1, 1.0);
+        TPad *pad2 = new TPad("pad2", "pad2", x1, 0.0, x2, 1.0);
+        TPad *pad3 = new TPad("pad3", "pad3", x2, 0.0, x3, 1.0);
+
+        pad1->Draw();
+        pad2->Draw();
+        pad3->Draw();
+
+        // Margins inside each pad.
+        // These are chosen so that the actual plotting areas are equal in size.
+        pad1->SetLeftMargin(leftMarginCanvas / x1);
+        pad1->SetRightMargin(0.0);
+
+        pad2->SetLeftMargin(0.0);
+        pad2->SetRightMargin(0.0);
+
+        pad3->SetLeftMargin(0.0);
+        pad3->SetRightMargin(rightMarginCanvas / (x3 - x2));
+
+        // Same vertical margins for all pads
+        for (auto pad : {pad1, pad2, pad3}) {
+                pad->SetTopMargin(0.08);
+                pad->SetBottomMargin(0.14);
+                pad->SetTicks(1, 1);
+                pad->SetFrameBorderMode(0);
+        }
+
+        // Draw tag
+        lhcb_print->SetTextAlign(22);
+        lhcb_print->SetLineWidth(1);
+        lhcb_print->SetTextFont(133);
+        lhcb_print->SetTextSize(size_latex_tag);
         
-        hs->GetXaxis()->SetLabelFont(133);
-        hs->GetXaxis()->SetTitleFont(133);
-        hs->GetXaxis()->SetLabelSize(size_xlabel_text);
-        hs->GetXaxis()->SetLabelOffset(0.005);
-        hs->GetXaxis()->SetTitleSize(size_xtitle_text);
-        hs->GetXaxis()->SetTitleOffset(xtitle_offset);        
-        hs->GetYaxis()->SetLabelFont(133);
-        hs->GetYaxis()->SetTitleFont(133);
-        hs->GetYaxis()->SetLabelSize(size_ylabel_text);
-        hs->GetYaxis()->SetLabelOffset(0.0075);
-        hs->GetYaxis()->SetTitleSize(size_ytitle_text);
-        hs->GetYaxis()->SetTitleOffset(ytitle_offset);
-        
-        hs->SetTitle(";#it{R}_{L};EEC(Pseudodata/Truth)");
+        lhcb_print->DrawLatexNDC(0.52, 0.96, "Closure Test, #it{pp} collisions, #sqrt{#it{s}} = 13 TeV, AK5 #it{b}-jets");
 
-        hs->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
-        hs->SetMaximum(1.5);
-        hs->SetMinimum(0.5);
+        TLine line(unfolding_rl_nominal_binning[1], 1, unfolding_rl_nominal_binning[nbin_rl_nominal_unfolding-1], 1);
+        line.SetLineWidth(2);
+        line.SetLineStyle(9);
 
-        l->Draw("same");
-
+        // Draw
+        pad1->cd();
         gPad->SetLogx(1);
+        h_jetpt_0->Draw("NOSTACK");
+        h_jetpt_0->SetTitle(";#it{R}_{L};Corr. Pseudodata / Truth");
+        h_jetpt_0->GetXaxis()->SetRangeUser(rl_nominal_binning[0]*1.01,rl_nominal_binning[nbin_rl_nominal]);
+        h_jetpt_0->SetMinimum(0.6);
+        h_jetpt_0->SetMaximum(1.4);
+        
+        l0->Draw("SAME");
+        line.Draw("SAME");
+        
+        pad2->cd();
+        gPad->SetLogx(1);
+        h_jetpt_1->Draw("NOSTACK");
+        h_jetpt_1->SetTitle(";#it{R}_{L};Corr. Pseudodata / Truth");
+        h_jetpt_1->GetXaxis()->SetRangeUser(0.02,0.5);
+        h_jetpt_1->SetMinimum(0.6);
+        h_jetpt_1->SetMaximum(1.4);
 
-        TLine* line = new TLine(unfolding_rl_nominal_binning[1], 1, unfolding_rl_nominal_binning[nbin_rl_nominal_unfolding-1], 1);
+        l1->Draw("SAME");
+        line.Draw("SAME");
 
-        line->Draw("same");
+        pad3->cd();
+        gPad->SetLogx(1);
+        h_jetpt_2->Draw("NOSTACK");
+        h_jetpt_2->SetTitle(";#it{R}_{L};Corr. Pseudodata / Truth");
+        h_jetpt_2->GetXaxis()->SetRangeUser(0.02,0.5);
+        h_jetpt_2->SetMinimum(0.6);
+        h_jetpt_2->SetMaximum(1.4);
 
-        c->Print("./plots/closure_test.pdf");
+        l2->Draw("SAME");
+        line.Draw("SAME");
+
+        // Labels and text sizes!
+        for (auto h : {h_jetpt_0, h_jetpt_1, h_jetpt_2}) {
+                h->GetXaxis()->SetLabelFont(133);
+                h->GetXaxis()->SetTitleFont(133);
+
+                h->GetXaxis()->SetLabelSize(size_xlabel_text);  // same x-axis number size in pixels
+                h->GetXaxis()->SetTitleSize(size_xtitle_text);
+
+                h->GetXaxis()->SetTitleOffset(xtitle_offset);
+                h->GetXaxis()->SetTickLength(0.03);
+        }
+
+        // Y axis only on the left pad
+        h_jetpt_0->GetYaxis()->SetLabelFont(133);
+        h_jetpt_0->GetYaxis()->SetTitleFont(133);
+        h_jetpt_0->GetYaxis()->SetLabelSize(size_ylabel_text);
+        h_jetpt_0->GetYaxis()->SetTitleSize(size_ytitle_text);
+        h_jetpt_0->GetYaxis()->SetTitleOffset(ytitle_offset);
+
+        // Hide y-axis labels and titles for middle and right plots
+        h_jetpt_1->GetYaxis()->SetLabelSize(0.0);
+        h_jetpt_1->GetYaxis()->SetTitleSize(0.0);
+        // h_jetpt_1->GetYaxis()->SetTickLength(0.0);
+
+        h_jetpt_2->GetYaxis()->SetLabelSize(0.0);
+        h_jetpt_2->GetYaxis()->SetTitleSize(0.0);
+        // h_jetpt_2->GetYaxis()->SetTickLength(0.0);
+
+        c->Update();
+
+        c->Print("./plots/closure_test_threepad_eec.pdf");
 }

@@ -14,28 +14,24 @@ using namespace std;
 
 // Description: Processes output of MCMakeVarTree.C to obtain the denominator for the efficiency calculation (efficiency = # of matched B-jets / # of truth B-jets)
 
-void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
-                 bool chargedJetCut_user = false,
-                 bool SubtractGS = false,
-                 bool onlysim9 = false) 
+void MCSimpleEff(bool do_ct_files = false, bool SubtractGS = false) 
 {    
-        // This should be the file from MCMakeVarTree
-        std::string extension = "efficiency_";
+        std::string input_file_name  = "ntuple_bjets_mc.root";
+        std::string output_file_name = "bjets_efficiencies.root";
         
-        std::string extension_RootFilesMC = output_folder + "bjets-mc/";
-
-        TFile fread((output_folder + "ntuple_bjets_mc.root").c_str(), "READ");
+        if (do_ct_files) {
+                input_file_name  = "ntuple_bjets_mc_magup.root";
+                output_file_name = "bjets_efficiencies_magup.root";
+        }
+        
+        TFile fread((output_folder + input_file_name).c_str(), "READ");
         TTree *BTree = (TTree *)fread.Get("BTree");
         
-        if (NumEvts > BTree->GetEntries())
-                NumEvts = BTree->GetEntries();
-        
-        if (NumEvts == -1)
-                NumEvts = BTree->GetEntries();
+        const int NumEvts = BTree->GetEntries();
         
         cout<<BTree->GetEntries()<<endl;
 
-        TFile f((output_folder + "bjets_efficiencies.root").c_str(), "RECREATE");
+        TFile f((output_folder + output_file_name).c_str(), "RECREATE");
 
         TH1D *h1_denom_efficiency_jetpt = new TH1D("denom_efficiency_jetpt", "", ptbinsize, pt_binedges); //stay 
         TH1D *h1_denom_efficiency_HFpt  = new TH1D("denom_efficiency_HFpt", "", ptHFbinsize, ptHF_binedges);
@@ -206,7 +202,7 @@ void MCSimpleEff(int NumEvts = -1, int dataset = 91599, int flavor = 5,
                 if (pt_cond && rap_cond) {
                         h1_denom_efficiency_HFpt->Fill(HF_pt);
                         
-                        h2_denom_efficiency_HFpteta->Fill(HFmeson.Pt(), HFmeson.Rapidity());
+                        h2_denom_efficiency_HFpteta->Fill(HFmeson.Pt(), jet_rap);
                         h3_denom_efficiency_HFptetajetpt->Fill(HFmeson.Pt(), jet_rap, jet_pt);
                         h1_denom_efficiency_jetpt->Fill(jet_pt);
                         h2_denom_efficiency_HFptjetpt->Fill(HFmeson.Pt(), jet_pt);

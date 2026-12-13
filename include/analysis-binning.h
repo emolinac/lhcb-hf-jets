@@ -65,8 +65,8 @@ const double weight_binning[] = {weight_absmin, 1.02425e-05, 1.74848e-05, 2.9848
 const int nbin_weight_wohf = 13;
 const double weight_binning_wohf[] = {0.00001, 8.29925e-05, 0.000137755, 0.000228653, 0.000379529, 0.000629961, 0.00104564, 0.0017356, 0.00288084, 0.00478176, 0.00793701, 0.0131742, 0.0218672, 0.1};
 
-const int nbin_weight_whf = 9;
-const double weight_binning_whf[] = {0.0001, 0.000220116, 0.000484509, 0.00106648, 0.00234749, 0.0051672, 0.0113738, 0.0250356, 0.0551073, 0.267};
+const int nbin_weight_whf = 8;
+const double weight_binning_whf[] = {0.0001, 0.000220116, 0.000484509, 0.00106648, 0.00234749, 0.0113738, 0.0250356, 0.0551073, 0.267};
 
 //
 const int nbin_ptprod = 5;

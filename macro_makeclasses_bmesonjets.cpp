@@ -14,6 +14,11 @@ void macro_makeclasses_bmesonjets()
 
         TChain* sim_mcreco_misid = new TChain("Jets/DecayTree");
 
+        TChain* sim_mc_magup       = new TChain("MCJets/MCJetTree");  
+        TChain* sim_mc_magdown     = new TChain("MCJets/MCJetTree");  
+        TChain* sim_mcreco_magup   = new TChain("Jets/DecayTree");
+        TChain* sim_mcreco_magdown = new TChain("Jets/DecayTree");
+        
         sim_mc->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09k_MD_02092025_full.root").c_str());
         sim_mc->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09l_MD_02092025_full.root").c_str());
         sim_mc->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim10a_MD_02092025_full.root").c_str());
@@ -93,4 +98,64 @@ void macro_makeclasses_bmesonjets()
         sim_mcreco_misid->Add((input_folder + "BjetMisID_MC_nojetid_DTF_Sim09l_MD_05202024_full.root").c_str());
         sim_mcreco_misid->Add((input_folder + "BjetMisID_MC_nojetid_DTF_Sim09l_MU_05202024_full.root").c_str());
         sim_mcreco_misid->MakeClass("TBJetsMisID");
+
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09k_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09l_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim10a_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09h_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09i_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09k_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09l_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim10a_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09h_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09i_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09k_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09l_MU_02092025_full.root").c_str());
+        sim_mc_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim10a_MU_02092025_full.root").c_str());
+        sim_mc_magup->MakeClass("TBJetsMCMagUp");
+        
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09k_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09l_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim10a_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09h_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09i_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09k_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09l_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim10a_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09h_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09i_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09k_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09l_MD_02092025_full.root").c_str());
+        sim_mc_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim10a_MD_02092025_full.root").c_str());
+        sim_mc_magdown->MakeClass("TBJetsMCMagDown");
+        
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09k_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09l_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim10a_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09h_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09i_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09k_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09l_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim10a_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09h_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09i_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09k_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09l_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim10a_MU_02092025_full.root").c_str());
+        sim_mcreco_magup->MakeClass("TBJetsMCRecoMagUp");
+
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09k_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim09l_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2016_Sim10a_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09h_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09i_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09k_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim09l_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2017_Sim10a_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09h_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09i_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09k_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim09l_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->Add((input_folder + "Bjet_MC_Jpsi2MuMu_HighPT_2018_Sim10a_MD_02092025_full.root").c_str());
+        sim_mcreco_magdown->MakeClass("TBJetsMCRecoMagDown");
 }

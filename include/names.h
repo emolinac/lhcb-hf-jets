@@ -6,19 +6,28 @@
 // Names of the files
 
 // BJETS
-std::string namef_ntuple_data          = "ntuple_bjets_data.root";
-std::string namef_ntuple_data_jetid    = "ntuple_bjets_data_jetid.root";
-std::string namef_ntuple_mcreco        = "ntuple_bjets_mcreco.root";
-std::string namef_ntuple_mcreco_jetid  = "ntuple_bjets_mcreco_jetid.root";
-std::string namef_ntuple_mcreco_jesjer = "ntuple_bjets_mcreco_jesjer.root";
-std::string namef_ntuple_mc            = "ntuple_bjets_mc.root";
-std::string namef_ntuple_bjets_misid   = "ntuple_bjets_misid.root";
+std::string namef_ntuple_data           = "ntuple_bjets_data.root";
+std::string namef_ntuple_data_jetid     = "ntuple_bjets_data_jetid.root";
+std::string namef_ntuple_mcreco         = "ntuple_bjets_mcreco.root";
+std::string namef_ntuple_mcreco_magup   = "ntuple_bjets_mcreco_magup.root";
+std::string namef_ntuple_mcreco_magdown = "ntuple_bjets_mcreco_magdown.root";
+std::string namef_ntuple_mcreco_jetid   = "ntuple_bjets_mcreco_jetid.root";
+std::string namef_ntuple_mcreco_jesjer  = "ntuple_bjets_mcreco_jesjer.root";
+std::string namef_ntuple_mc             = "ntuple_bjets_mc.root";
+std::string namef_ntuple_mc_magup       = "ntuple_bjets_mc_magup.root";
+std::string namef_ntuple_mc_magdown     = "ntuple_bjets_mc_magdown.root";
+std::string namef_ntuple_bjets_misid    = "ntuple_bjets_misid.root";
 
 std::string namef_data2mcreco_ratio                = "data2mcreco_rl_jetpt_weight.root";
 std::string name_histo_data2mcreco_rl_jetpt_weight = "data2mcreco_rl_jetpt_weight_ratio";
 std::string name_histo_data2mcreco_HFpt_eta_jetpt  = "data2mcreco_HFpt_eta_jetpt_ratio";
 std::string name_histo_data2mcreco_jetpt           = "data2mcreco_jetpt_ratio";
 
+std::string namef_corrections_closure_test = "bjets_corrections_magup.root";
+std::string namef_corrections_shape_closure_test = "bjets_corrections_magup_shape.root";
+
+std::string namef_3duncorrecteddistributions_closure_test       = "bjets_3duncorrecteddistributions_mcreco_closure_test.root";
+std::string namef_3duncorrecteddistributions_shape_closure_test = "bjets_3duncorrecteddistributions_mcreco_shape_closure_test.root";
 
 std::map<std::string, std::string> namef_data_variations = {
         {"nominal"      , namef_ntuple_data},

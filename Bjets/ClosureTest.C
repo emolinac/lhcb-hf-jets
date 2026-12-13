@@ -46,7 +46,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 return;
         }
 
-        const int niter_ct =  DoShapeClosure ? 1 : 1;
+        const int niter_ct =  DoShapeClosure ? 1 : 10;
         
         // Necessary files
         TFile *file_reco   = new TFile((output_folder + namef_3duncorrecteddistributions_mcreco[variation]).c_str(), "READ"); 
@@ -291,10 +291,15 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TH2D *h2_eec_unf    = new TH2D("h2_eec_unf"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
         TH2D *h2_eec_eff    = new TH2D("h2_eec_eff"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
 
-        apply_unfolded_weights(h3_rl_jetpt_weight_uncorr, h2_eec_uncorr);
-        apply_unfolded_weights(h3_rl_jetpt_weight_pur, h2_eec_pur);
-        apply_unfolded_weights(h3_rl_jetpt_weight_unf, h2_eec_unf);
-        apply_unfolded_weights(h3_rl_jetpt_weight_eff, h2_eec_eff);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_uncorr, h2_eec_uncorr);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_pur, h2_eec_pur);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_unf, h2_eec_unf);
+        // apply_unfolded_weights(h3_rl_jetpt_weight_eff, h2_eec_eff);
+        
+        h2_eec_uncorr = (TH2D*) h3_rl_jetpt_weight_uncorr->Project3D("yx");
+        h2_eec_pur = (TH2D*) h3_rl_jetpt_weight_pur->Project3D("yx");
+        h2_eec_unf = (TH2D*) h3_rl_jetpt_weight_unf->Project3D("yx");
+        h2_eec_eff = (TH2D*) h3_rl_jetpt_weight_eff->Project3D("yx");
         
         TH1F* hdata_eec_uncorr[ptbinsize]; 
         TH1F* hdata_eec_pur[ptbinsize]; 
@@ -458,6 +463,10 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 TH1F* h_eec_mcreco_truth_ratio_smeared[ptbinsize][niter_ct]; 
                 TH2D* h2_eec_smeared[niter_ct];
 
+                TH1F* h_eec_mcreco_average[ptbinsize]; 
+                for (int bin = 0 ; bin < ptbinsize ; bin++) 
+                        h_eec_mcreco_average[bin] = new TH1F(Form("pseudodata_eec%i_average",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
+
                 for (int i = 0; i < niter_ct; i++) {
                         TH3D *h3_rl_jetpt_weight_smear = (TH3D *)h3_rl_jetpt_weight->Clone(Form("rl_jetpt_weight_smeared%d", i));
                         
@@ -473,7 +482,7 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                         
                         // Estimate the EEC for this smeared iteration
                         h2_eec_smeared[i] = new TH2D(Form("h2_eec_smeared%i", i), "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-                        apply_unfolded_weights(h3_rl_jetpt_weight_smear, h2_eec_smeared[i]);
+                        apply_unfolded_weights(h3_rl_jetpt_weight_smear, h2_eec_smeared[i], 1);
 
                         // Estimate the mcreco/truth ratio in 1D for the smeared thing
                         for (int bin = 0 ; bin < ptbinsize ; bin++) {
@@ -489,6 +498,8 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
 
                                 hmcreco_eec_smeared[bin][i]->Scale(1./h1_jetpt_pseudodata->GetBinContent(bin + 1),"width");
 
+                                h_eec_mcreco_average[bin]->Add(hmcreco_eec_smeared[bin][i]);
+
                                 h_eec_mcreco_truth_ratio_smeared[bin][i]->Divide(hmcreco_eec_smeared[bin][i], hmc_eec[bin]);
 
                                 hmcreco_eec_smeared[bin][i]->Write();
@@ -501,16 +512,30 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
                         h_eec_mcreco_truth_ratio_average[bin] = new TH1F(Form("pseudodata_to_truth_eec%i_average",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                         
-                        for (int i = 0; i < niter_ct; i++)
-                                h_eec_mcreco_truth_ratio_average[bin]->Add(h_eec_mcreco_truth_ratio_smeared[bin][i]);
+                        h_eec_mcreco_average[bin]->Scale(1./niter_ct);
+
+                        h_eec_mcreco_average[bin]->Divide(hmc_eec[bin]);
+
+                        h_eec_mcreco_average[bin]->Write(Form("pseudodata_to_truth_eec%i_average",bin));
+
+                        // for (int i = 0; i < niter_ct; i++)
+                        //         h_eec_mcreco_truth_ratio_average[bin]->Add(h_eec_mcreco_truth_ratio_smeared[bin][i]);
                         
-                        h_eec_mcreco_truth_ratio_average[bin]->Scale(1./niter_ct);
+                        // h_eec_mcreco_truth_ratio_average[bin]->Scale(1./niter_ct);
+
+                        // for (int i = 1; i <= h_eec_mcreco_truth_ratio_average[bin]->GetNbinsX(); i++) {
+                        //         h_eec_mcreco_truth_ratio_average[bin]->SetBinContent(i, h_eec_mcreco_truth_ratio_average[bin]->GetBinContent(i)/niter_ct);
+                        // }
+
+                        // h_eec_mcreco_truth_ratio_average[bin]->Write();
 
                         h_eec_nonclosure_syst[bin] = (TH1F*) hmc_eec[bin]->Clone(Form("h_syst_variation%i",bin));
 
                         h_eec_nonclosure_syst[bin]->Divide(hmc_eec[bin]);
 
-                        h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_truth_ratio_average[bin], -1);
+                        // h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_truth_ratio_average[bin], -1);
+
+                        h_eec_nonclosure_syst[bin]->Add(h_eec_mcreco_average[bin], -1);
 
                         h_eec_nonclosure_syst[bin]->Write(Form("h_syst_variation%i",bin));
                 }

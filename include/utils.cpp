@@ -82,7 +82,8 @@ void apply_unfolded_weights_whf(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool us
                         double weighted_content_err = 0;
                         
                         for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
-                                double weight = (use_centroids) ? weight_centroids_whf[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+                                // double weight = (use_centroids) ? weight_centroids_whf[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
+                                double weight = (use_centroids) ? weight_centroids_whf_multidim[j-1][i-1][k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
 
                                 weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k) * weight;
                                 weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);

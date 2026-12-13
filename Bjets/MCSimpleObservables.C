@@ -21,22 +21,26 @@
 //using namespace fastjet;
 using namespace std;
 
-void MCSimpleObservables(int NumEvts = -1)
+void MCSimpleObservables(bool do_ct_files = false)
 {
-        TFile fread((output_folder + "ntuple_bjets_mc.root").c_str(), "READ");
+        std::string input_file_name  = "ntuple_bjets_mc.root";
+        std::string output_file_name = "bjets_3duncorrecteddistributions_mc.root";
+        
+        if (do_ct_files) {
+                input_file_name  = "ntuple_bjets_mc_magdown.root";
+                output_file_name = "bjets_3duncorrecteddistributions_mc_magdown.root";
+        }
+        
+        TFile fread((output_folder + input_file_name).c_str(), "READ");
         TTree *BTree = (TTree *)fread.Get("BTree");
         
         std::cout<<"Files opened"<<std::endl;
 
-        if (NumEvts > BTree->GetEntries())
-                NumEvts = BTree->GetEntries();
-        
-        if (NumEvts == -1)
-                NumEvts = BTree->GetEntries();
+        const int NumEvts = BTree->GetEntries();
         
         cout<<BTree->GetEntries()<<endl;
 
-        TFile f((output_folder + "bjets_3duncorrecteddistributions_mc.root").c_str(), "RECREATE");
+        TFile f((output_folder + output_file_name).c_str(), "RECREATE");
 
         // 2D Truth-Reco Correspondence (219 - 224)
         TH1D *h1_jet_pt   = new TH1D("Jet_pT", "", ptbinsize, pt_binedges);
@@ -301,7 +305,7 @@ void MCSimpleObservables(int NumEvts = -1)
                 h2_jetpteta->Fill(HFjet.Pt(), HFjet.Eta());  
                 h2_jetptp->Fill(HFjet.Pt(), HFjet.P());    
                 
-                h3_HFptetajetpt->Fill(HFjet.Pt(), HFjet.Eta(),jet_pt);
+                h3_HFptetajetpt->Fill(HFjet.Pt(), jet_rap,jet_pt);
 
                 if (!pair_rl->empty()) {
                         ULong_t vector_size = pair_rl->size();

@@ -657,16 +657,6 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 if (jet_reconstruction_eff == 0)
                         continue;
 
-                // if (isData){
-                //         event_whf_weight  = jet_reconstruction_pur / (jet_reconstruction_eff * trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
-                //         event_wohf_weight = jet_reconstruction_pur / (jet_reconstruction_eff);
-                //         jet_weight        = 1. / (trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
-                // } else {
-                //         event_whf_weight  = jet_reconstruction_pur / jet_reconstruction_eff;
-                //         event_wohf_weight = jet_reconstruction_pur / jet_reconstruction_eff;
-                //         jet_weight   = 1.;
-                // }
-                
                 if (isData){
                         event_whf_weight  = 1. / (1. * trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
                         event_wohf_weight = 1. / (1.);
@@ -844,9 +834,12 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
         cout << "Num Jet pt = " << h1_jet_pt->Integral() << endl;
         if (isData) {
                 h1_jet_pt->Add(h1_jet_pt_comb, -1);
+
+                h3_HFptetajetpt->Add(h3_HFptetajetpt_comb, -1);
+                MakeHistPositive(h3_HFptetajetpt);    
                                         
                 h3_rl_jetpt_weight->Add(h3_rl_jetpt_weight_comb, -1);
-                // MakeHistPositive(h3_ptzjt);    
+                MakeHistPositive(h3_rl_jetpt_weight);    
 
                 h3_rl_jetpt_weight_eqch->Add(h3_rl_jetpt_weight_comb_eqch, -1);
                 // MakeHistPositive(h3_ptzr);
@@ -855,6 +848,7 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 // MakeHistPositive(h3_ptjtr);
 
                 h3_rl_jetpt_weight_whf->Add(h3_rl_jetpt_weight_comb_whf, -1);
+                MakeHistPositive(h3_rl_jetpt_weight_whf);    
 
                 h3_rl_jetpt_weight_wohf->Add(h3_rl_jetpt_weight_comb_wohf, -1);
         }
