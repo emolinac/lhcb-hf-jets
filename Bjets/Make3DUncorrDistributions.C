@@ -512,6 +512,8 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 }
                 
                 if (DoMassFit == 1) {
+                        // Left  sideband: min + sigma
+                        // Right sideband: max - sigma
                         TH1D *h1_Sideband1Min_forSysNear = (TH1D *)f_massfit.Get("h1_Sideband1Min_forSysNear");
                         TH1D *h1_Sideband1Max_forSysNear = (TH1D *)f_massfit.Get("h1_Sideband1Max_forSysNear");
                         TH1D *h1_Sideband2Min_forSysNear = (TH1D *)f_massfit.Get("h1_Sideband2Min_forSysNear");
@@ -526,6 +528,8 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 }
 
                 if (DoMassFit == 2) {
+                        // Left  sideband: max - sigma
+                        // Right sideband: min + sigma
                         TH1D *h1_Sideband1Min_forSysFar = (TH1D *)f_massfit.Get("h1_Sideband1Min_forSysFar");
                         TH1D *h1_Sideband1Max_forSysFar = (TH1D *)f_massfit.Get("h1_Sideband1Max_forSysFar");
                         TH1D *h1_Sideband2Min_forSysFar = (TH1D *)f_massfit.Get("h1_Sideband2Min_forSysFar");
@@ -540,10 +544,12 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                 }
 
                 if (DoMassFit == 3) {
+                        // Sideband method using only left sideband
                         bkg_weight = h1_BkgScale_forSysLower != NULL ? h1_BkgScale_forSysLower->GetBinContent(h1_BkgScale_forSysLower->FindBin(HFmeson.Pt())) : 1.0;
                 }    
 
                 if (DoMassFit == 4) {
+                        // Sideband method using only right sideband
                         bkg_weight = h1_BkgScale_forSysUpper != NULL ? h1_BkgScale_forSysUpper->GetBinContent(h1_BkgScale_forSysUpper->FindBin(HFmeson.Pt())) : 1.0;
                 }    
 
@@ -626,7 +632,6 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                                 continue;
                 }
 
-                // FIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXXXXXXXX
                 if (DoTrigEff == 1) {
                         double rap = (Jpsi.Rapidity() > 2.00) ? Jpsi.Rapidity() : 2.1;
                         double pt = (Jpsi.Pt() > 2.00) ? Jpsi.Pt() : 2.1;
@@ -649,26 +654,14 @@ void Make3DUncorrDistributions(bool isData = true, std::string variation = "nomi
                         trigeff_ratio = trigeff_ratio * (1 - trig_var);
                 }
 
-                // double jet_reconstruction_pur = h2_HF_jet_pur->GetBinContent(h2_HF_jet_pur->FindBin(HF_pt, jet_pt));
-                // double jet_reconstruction_eff = h2_HF_jet_eff->GetBinContent(h2_HF_jet_eff->FindBin(HF_pt, jet_pt));
-
-                // if (jet_reconstruction_eff == 0)
-                //         continue;
-
-                if (isData){
+                if (isData)
                         event_weight = 1. / (trkeff_ratio_K * trkeff_ratio_mum * trkeff_ratio_mup * pideff_mum * pideff_mup * trigeff_ratio);
-                } else {
-                        event_weight = 1.;
-                }
                 
-                if (std::isinf(event_weight) || std::isnan(event_weight)){
-                        event_weight = 1.0;
-                        // std::cout<<"Event with inf or nan jet weight. Setting weight to "<<1.<<std::endl;
-                }
-
-                if (PID_cut && isData) {
+                if (PID_cut && isData)
                         event_weight *= (1. / (pideff_K));
-                }
+
+                if (std::isinf(event_weight) || std::isnan(event_weight))
+                        event_weight = 1.0;
 
                 float dphi_HF_jet = checkphi(checkphi(HFmeson.Phi()) - checkphi(HFjet.Phi()));
                 float dy_HF_jet = HFjet.Eta() - HFmeson.Rapidity();

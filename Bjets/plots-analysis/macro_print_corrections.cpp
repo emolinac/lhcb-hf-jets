@@ -46,11 +46,15 @@ void macro_print_corrections(std::string variation = "nominal")
         TH2D* h2_efficiency_HFptjetpt = (TH2D*) f->Get("efficiency_HFptjetpt");
         TH2D* h2_purity_HFptjetpt     = (TH2D*) f->Get("purity_HFptjetpt");
 
-        TH2D* h2_efficiency_rl_jetpt = (TH2D*) f->Get("efficiency_rl_jetpt");
-        TH2D* h2_purity_rl_jetpt     = (TH2D*) f->Get("purity_rl_jetpt");
-
-        TH2D* h2_efficiency_rl_weight = (TH2D*) f->Get("efficiency_rl_weight");
-        TH2D* h2_purity_rl_weight     = (TH2D*) f->Get("purity_rl_weight");
+        TH2D* h2_efficiency_injet_rl_jetpt  = (TH2D*) f->Get("efficiency_injet_rl_jetpt");
+        TH2D* h2_efficiency_injet_rl_weight = (TH2D*) f->Get("efficiency_injet_rl_weight");
+        TH2D* h2_purity_injet_rl_jetpt      = (TH2D*) f->Get("purity_injet_rl_jetpt");
+        TH2D* h2_purity_injet_rl_weight     = (TH2D*) f->Get("purity_injet_rl_weight");
+        
+        TH2D* h2_efficiency_total_rl_jetpt  = (TH2D*) f->Get("efficiency_total_rl_jetpt");
+        TH2D* h2_efficiency_total_rl_weight = (TH2D*) f->Get("efficiency_total_rl_weight");
+        TH2D* h2_purity_total_rl_jetpt      = (TH2D*) f->Get("purity_total_rl_jetpt");
+        TH2D* h2_purity_total_rl_weight     = (TH2D*) f->Get("purity_total_rl_weight");
         
         TH2D* response_rl     = (TH2D*) f->Get("response_rl");
         TH2D* response_weight = (TH2D*) f->Get("response_weight");
@@ -116,68 +120,69 @@ void macro_print_corrections(std::string variation = "nominal")
 
         c->Print("./plots/bjet-reconstruction-purity.pdf");
 
+        // INJET CORRECTIONS
         // Pair purity rl jet pt
         TLatex latex;
         latex.SetTextAlign(22); // center alignment
         latex.SetTextSize(0.025);
         latex.SetTextColor(kBlack);
         
-        h2_purity_rl_jetpt->Draw("col");
+        h2_purity_injet_rl_jetpt->Draw("col");
         
-        for (int i = 2; i < h2_purity_rl_jetpt->GetNbinsX(); ++i) {
-                for (int j = 5; j <= h2_purity_rl_jetpt->GetNbinsY(); ++j) {
-                        double x = h2_purity_rl_jetpt->GetXaxis()->GetBinCenter(i);
-                        double y = h2_purity_rl_jetpt->GetYaxis()->GetBinCenter(j);
-                        double content = h2_purity_rl_jetpt->GetBinContent(i, j);
-                        double error = h2_purity_rl_jetpt->GetBinError(i, j);
+        for (int i = 2; i < h2_purity_injet_rl_jetpt->GetNbinsX(); ++i) {
+                for (int j = 5; j <= h2_purity_injet_rl_jetpt->GetNbinsY(); ++j) {
+                        double x = h2_purity_injet_rl_jetpt->GetXaxis()->GetBinCenter(i);
+                        double y = h2_purity_injet_rl_jetpt->GetYaxis()->GetBinCenter(j);
+                        double content = h2_purity_injet_rl_jetpt->GetBinContent(i, j);
+                        double error = h2_purity_injet_rl_jetpt->GetBinError(i, j);
 
                         latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
                 }
         }
         
-        h2_purity_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
-        h2_purity_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
-        h2_purity_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
+        h2_purity_injet_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
+        h2_purity_injet_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_purity_injet_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
         
         gPad->SetLogx(1);
         gPad->SetLogy(1);
         
-        c->Print("./plots/npairs-reconstruction-purity.pdf");
+        c->Print("./plots/npairs-reconstruction-purity-injet.pdf");
 
         // Pair efficiency rl jet pt
-        h2_efficiency_rl_jetpt->Draw("col");
+        h2_efficiency_injet_rl_jetpt->Draw("col");
         
-        for (int i = 2; i < h2_efficiency_rl_jetpt->GetNbinsX(); ++i) {
-                for (int j = 5; j <= h2_efficiency_rl_jetpt->GetNbinsY(); ++j) {
-                        double x = h2_efficiency_rl_jetpt->GetXaxis()->GetBinCenter(i);
-                        double y = h2_efficiency_rl_jetpt->GetYaxis()->GetBinCenter(j);
-                        double content = h2_efficiency_rl_jetpt->GetBinContent(i, j);
-                        double error = h2_efficiency_rl_jetpt->GetBinError(i, j);
+        for (int i = 2; i < h2_efficiency_injet_rl_jetpt->GetNbinsX(); ++i) {
+                for (int j = 5; j <= h2_efficiency_injet_rl_jetpt->GetNbinsY(); ++j) {
+                        double x = h2_efficiency_injet_rl_jetpt->GetXaxis()->GetBinCenter(i);
+                        double y = h2_efficiency_injet_rl_jetpt->GetYaxis()->GetBinCenter(j);
+                        double content = h2_efficiency_injet_rl_jetpt->GetBinContent(i, j);
+                        double error = h2_efficiency_injet_rl_jetpt->GetBinError(i, j);
 
                         latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
                 }
         }
         
-        h2_efficiency_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
-        h2_efficiency_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
-        h2_efficiency_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
+        h2_efficiency_injet_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
+        h2_efficiency_injet_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_efficiency_injet_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
         
         gPad->SetLogx(1);
         gPad->SetLogy(1);
         
-        c->Print("./plots/npairs-reconstruction-efficiency.pdf");
+        c->Print("./plots/npairs-reconstruction-efficiency-injet.pdf");
         
         // Pair purity rl weight
         latex.SetTextSize(0.02);
         
-        h2_purity_rl_weight->Draw("col");
+        h2_purity_injet_rl_weight->Draw("col");
         
-        for (int i = 2; i < h2_purity_rl_weight->GetNbinsX(); ++i) {
-                for (int j = 1; j <= h2_purity_rl_weight->GetNbinsY(); ++j) {
-                        double x = h2_purity_rl_weight->GetXaxis()->GetBinCenter(i);
-                        double y = h2_purity_rl_weight->GetYaxis()->GetBinCenter(j);
-                        double content = h2_purity_rl_weight->GetBinContent(i, j);
-                        double error = h2_purity_rl_weight->GetBinError(i, j);
+        for (int i = 2; i < h2_purity_injet_rl_weight->GetNbinsX(); ++i) {
+                for (int j = 1; j <= h2_purity_injet_rl_weight->GetNbinsY(); ++j) {
+                        double x = h2_purity_injet_rl_weight->GetXaxis()->GetBinCenter(i);
+                        double y = h2_purity_injet_rl_weight->GetYaxis()->GetBinCenter(j);
+                        double content = h2_purity_injet_rl_weight->GetBinContent(i, j);
+                        double error = h2_purity_injet_rl_weight->GetBinError(i, j);
 
                         if (content == 0)
                                 continue;
@@ -186,24 +191,24 @@ void macro_print_corrections(std::string variation = "nominal")
                 }
         }
         
-        h2_purity_rl_weight->SetTitle("Purity Correction;#it{R}_{L}; Momentum weights");
-        h2_purity_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
-        h2_purity_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
+        h2_purity_injet_rl_weight->SetTitle("Purity Correction;#it{R}_{L}; Momentum weights");
+        h2_purity_injet_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_purity_injet_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
         
         gPad->SetLogx(1);
         gPad->SetLogy(1);
         
-        c->Print("./plots/npairs-reconstruction-purity-rl-weight.pdf");
+        c->Print("./plots/npairs-reconstruction-purity-injet-rl-weight.pdf");
 
         // Pair efficiency rl weight
-        h2_efficiency_rl_weight->Draw("col");
+        h2_efficiency_injet_rl_weight->Draw("col");
         
-        for (int i = 2; i < h2_efficiency_rl_weight->GetNbinsX(); ++i) {
-                for (int j = 1; j <= h2_efficiency_rl_weight->GetNbinsY(); ++j) {
-                        double x = h2_efficiency_rl_weight->GetXaxis()->GetBinCenter(i);
-                        double y = h2_efficiency_rl_weight->GetYaxis()->GetBinCenter(j);
-                        double content = h2_efficiency_rl_weight->GetBinContent(i, j);
-                        double error = h2_efficiency_rl_weight->GetBinError(i, j);
+        for (int i = 2; i < h2_efficiency_injet_rl_weight->GetNbinsX(); ++i) {
+                for (int j = 1; j <= h2_efficiency_injet_rl_weight->GetNbinsY(); ++j) {
+                        double x = h2_efficiency_injet_rl_weight->GetXaxis()->GetBinCenter(i);
+                        double y = h2_efficiency_injet_rl_weight->GetYaxis()->GetBinCenter(j);
+                        double content = h2_efficiency_injet_rl_weight->GetBinContent(i, j);
+                        double error = h2_efficiency_injet_rl_weight->GetBinError(i, j);
 
                         if (content == 0)
                                 continue;
@@ -212,14 +217,114 @@ void macro_print_corrections(std::string variation = "nominal")
                 }
         }
         
-        h2_efficiency_rl_weight->SetTitle("Efficiency Correction;#it{R}_{L}; Momentum weights");
-        h2_efficiency_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
-        h2_efficiency_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
+        h2_efficiency_injet_rl_weight->SetTitle("Efficiency Correction;#it{R}_{L}; Momentum weights");
+        h2_efficiency_injet_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_efficiency_injet_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
         
         gPad->SetLogx(1);
         gPad->SetLogy(1);
         
-        c->Print("./plots/npairs-reconstruction-efficiency-rl-weight.pdf");
+        c->Print("./plots/npairs-reconstruction-efficiency-injet-rl-weight.pdf");
+
+        // TOTAL CORRECTIONS 
+        h2_purity_total_rl_jetpt->Draw("col");
+        
+        for (int i = 2; i < h2_purity_total_rl_jetpt->GetNbinsX(); ++i) {
+                for (int j = 5; j <= h2_purity_total_rl_jetpt->GetNbinsY(); ++j) {
+                        double x = h2_purity_total_rl_jetpt->GetXaxis()->GetBinCenter(i);
+                        double y = h2_purity_total_rl_jetpt->GetYaxis()->GetBinCenter(j);
+                        double content = h2_purity_total_rl_jetpt->GetBinContent(i, j);
+                        double error = h2_purity_total_rl_jetpt->GetBinError(i, j);
+
+                        latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
+                }
+        }
+        
+        h2_purity_total_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
+        h2_purity_total_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_purity_total_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
+        
+        gPad->SetLogx(1);
+        gPad->SetLogy(1);
+        
+        c->Print("./plots/npairs-reconstruction-purity-total.pdf");
+
+        // Pair efficiency rl jet pt
+        h2_efficiency_total_rl_jetpt->Draw("col");
+        
+        for (int i = 2; i < h2_efficiency_total_rl_jetpt->GetNbinsX(); ++i) {
+                for (int j = 5; j <= h2_efficiency_total_rl_jetpt->GetNbinsY(); ++j) {
+                        double x = h2_efficiency_total_rl_jetpt->GetXaxis()->GetBinCenter(i);
+                        double y = h2_efficiency_total_rl_jetpt->GetYaxis()->GetBinCenter(j);
+                        double content = h2_efficiency_total_rl_jetpt->GetBinContent(i, j);
+                        double error = h2_efficiency_total_rl_jetpt->GetBinError(i, j);
+
+                        latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
+                }
+        }
+        
+        h2_efficiency_total_rl_jetpt->SetTitle("Purity Correction;#it{R}_{L};#it{p}_{T,jet}[GeV]");
+        h2_efficiency_total_rl_jetpt->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_efficiency_total_rl_jetpt->GetYaxis()->SetRangeUser(jet_pt_binning[0], jet_pt_binning[3]);
+        
+        gPad->SetLogx(1);
+        gPad->SetLogy(1);
+        
+        c->Print("./plots/npairs-reconstruction-efficiency-total.pdf");
+        
+        // Pair purity rl weight
+        latex.SetTextSize(0.02);
+        
+        h2_purity_total_rl_weight->Draw("col");
+        
+        for (int i = 2; i < h2_purity_total_rl_weight->GetNbinsX(); ++i) {
+                for (int j = 1; j <= h2_purity_total_rl_weight->GetNbinsY(); ++j) {
+                        double x = h2_purity_total_rl_weight->GetXaxis()->GetBinCenter(i);
+                        double y = h2_purity_total_rl_weight->GetYaxis()->GetBinCenter(j);
+                        double content = h2_purity_total_rl_weight->GetBinContent(i, j);
+                        double error = h2_purity_total_rl_weight->GetBinError(i, j);
+
+                        if (content == 0)
+                                continue;
+
+                        latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
+                }
+        }
+        
+        h2_purity_total_rl_weight->SetTitle("Purity Correction;#it{R}_{L}; Momentum weights");
+        h2_purity_total_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_purity_total_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
+        
+        gPad->SetLogx(1);
+        gPad->SetLogy(1);
+        
+        c->Print("./plots/npairs-reconstruction-purity-total-rl-weight.pdf");
+
+        // Pair efficiency rl weight
+        h2_efficiency_total_rl_weight->Draw("col");
+        
+        for (int i = 2; i < h2_efficiency_total_rl_weight->GetNbinsX(); ++i) {
+                for (int j = 1; j <= h2_efficiency_total_rl_weight->GetNbinsY(); ++j) {
+                        double x = h2_efficiency_total_rl_weight->GetXaxis()->GetBinCenter(i);
+                        double y = h2_efficiency_total_rl_weight->GetYaxis()->GetBinCenter(j);
+                        double content = h2_efficiency_total_rl_weight->GetBinContent(i, j);
+                        double error = h2_efficiency_total_rl_weight->GetBinError(i, j);
+
+                        if (content == 0)
+                                continue;
+
+                        latex.DrawLatex(x, y, Form("%.2f #pm %.2f", content, error));
+                }
+        }
+        
+        h2_efficiency_total_rl_weight->SetTitle("Efficiency Correction;#it{R}_{L}; Momentum weights");
+        h2_efficiency_total_rl_weight->GetXaxis()->SetRangeUser(rl_nominal_binning[0],rl_nominal_binning[nbin_rl_nominal]);
+        h2_efficiency_total_rl_weight->GetYaxis()->SetRangeUser(10E-6, 0.3);
+        
+        gPad->SetLogx(1);
+        gPad->SetLogy(1);
+        
+        c->Print("./plots/npairs-reconstruction-efficiency-total-rl-weight.pdf");
 
         // // RM rl
         // TLatex* lhcb_print = new TLatex();

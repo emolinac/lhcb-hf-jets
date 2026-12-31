@@ -1239,7 +1239,9 @@ void MakeHistPositive(TH3 *h3)
       {
         if (h3->GetBinContent(i, j, k) < 0) {
           std::cout<<"Negative bin -> "<<i<<","<<j<<","<<k<<std::endl;
-          h3->SetBinContent(i, j, k, 0.);}
+          h3->SetBinContent(i, j, k, 0.);
+          h3->SetBinError(i, j, k, 0.);
+        }
       }
     }
   }
@@ -1251,8 +1253,10 @@ void MakeHistPositive(TH2 *h2)
     for (int j = 1; j < h2->GetNbinsY() + 1; j++)
     {
 
-      if (h2->GetBinContent(i, j) < 0)
+      if (h2->GetBinContent(i, j) < 0){
         h2->SetBinContent(i, j, 0.);
+        h2->SetBinError(i, j, 0.);
+      }
     }
   }
 }

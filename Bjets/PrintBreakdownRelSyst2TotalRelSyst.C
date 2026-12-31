@@ -65,7 +65,7 @@ void PrintBreakdownRelSyst2TotalRelSyst()
         
         for (int bin = 0 ; bin < ptbinsize ; bin++) {
                 hmc_eec[bin]        = (TH1F*) f_nominal->Get(Form("hmc_eec%i",bin));
-                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_eec%i",bin));
+                hcorr_eec[bin]      = (TH1F*) f_nominal->Get(Form("hdata_jet2dcorr_eec%i",bin));
                 hcorr_eec_syst[bin] = (TH1F*) hcorr_eec[bin]->Clone(Form("hcorr_eec_syst%i",bin));
 
                 set_histogram_style(hmc_eec[bin]       , corr_marker_color_jet_pt[bin], std_line_width - 1, std_marker_style_jet_pt[bin] , std_marker_size);
@@ -91,7 +91,7 @@ void PrintBreakdownRelSyst2TotalRelSyst()
                 fsyst[syst_index] = new TFile((output_folder + namef_correctedobservable_data[available_systematics[syst_index]]).c_str());
                 
                 for (int bin = 0 ; bin < ptbinsize ; bin++) {
-                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation%i",bin));
+                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation_jet2dcorr%i",bin));
 
                         set_histo_with_systematics(hsyst_eec[bin], hcorr_eec[bin], hcorr_eec_syst[bin], available_systematics[syst_index]);
                 }
@@ -125,7 +125,7 @@ void PrintBreakdownRelSyst2TotalRelSyst()
                                         
                                         fsyst[syst_index] = new TFile((output_folder + namef_correctedobservable_data[available_systematics[syst_index]]).c_str());
 
-                                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation%i",bin));
+                                        hsyst_eec[bin] = (TH1F*) fsyst[syst_index]->Get(Form("h_syst_variation_jet2dcorr%i",bin));
 
                                         set_histob_with_grouped_relsyst(hsyst_eec[bin], h_final_syst_variation[final_syst_index][bin], available_systematics[syst_index]);
                                 }

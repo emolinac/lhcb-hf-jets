@@ -292,7 +292,9 @@ void ClosureTest(int niter_njet = 4, int niter_npair = 4, std::string prior_vari
         TH2D *h2_npair_jetpt_weight_truth      = new TH2D("h2_npair_jetpt_weight_truth"     , "", ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH2D *h2_npair_jetpt_weight            = new TH2D("h2_npair_jetpt_weight"           , "", ptbinsize, pt_binedges, nbin_weight, weight_binning);
         
+        std::cout<<"Applying weights pseudodata"<<std::endl;
         apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata, h2_eec_pseudodata, 1);
+        std::cout<<"Applying weights truth"<<std::endl;
         apply_unfolded_weights(h3_rl_jetpt_weight_truth     , h2_eec_truth, 1);
         apply_unfolded_weights(h3_rl_jetpt_weight           , h2_eec, 1);
         // apply_unfolded_weights(h3_rl_jetpt_weight_pseudodata_whf, h2_eec_pseudodata_whf, 1);

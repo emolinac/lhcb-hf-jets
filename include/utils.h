@@ -30,6 +30,8 @@ void apply_jet_weight_to_npairs(TH3D* h_npair, TH1F* h_purity_jet, TH1F* h_effic
 
 void project_nominal_phase_space(TH2D* h_2d, TH1F* h_1d);
 
+void project_full_nominal_phase_space(TH2D* h_2d, TH1F* h_1d);
+
 void substract_stat_error(TH1F* hnominal, TH1F* hsyst);
 
 void get_tau_from_uoflow_eec(TH1F* h_eec, TH1F* h_tau);

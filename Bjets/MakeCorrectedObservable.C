@@ -163,23 +163,6 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
 
         TH3D* h3_rl_jetpt_weight_eff = (TH3D*) h3_rl_jetpt_weight_whf->Clone("h3_rl_jetpt_weight_eff");
 
-        // TESTING!
-        // h3_rl_jetpt_weight_whf->SetBinContent(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 6, h3_rl_jetpt_weight_whf->GetNbinsZ(),
-        //                                       h3_rl_jetpt_weight_whf->GetBinContent(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 6, h3_rl_jetpt_weight_whf->GetNbinsZ())
-        //                                       -h3_rl_jetpt_weight_whf->GetBinError(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 6, h3_rl_jetpt_weight_whf->GetNbinsZ()));
-
-        // This actually worked. Found a robust way to implement (?)
-        // h3_rl_jetpt_weight_whf->SetBinContent(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 6, h3_rl_jetpt_weight_whf->GetNbinsZ(),
-        //                                       0);
-        // h3_rl_jetpt_weight_whf->SetBinError(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 6, h3_rl_jetpt_weight_whf->GetNbinsZ(),
-        //                                       0);
-
-        // h3_rl_jetpt_weight_whf->SetBinContent(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 5, h3_rl_jetpt_weight_whf->GetNbinsZ(),
-        //                                       0);
-        // h3_rl_jetpt_weight_whf->SetBinError(h3_rl_jetpt_weight_whf->GetNbinsX()-1, 5, h3_rl_jetpt_weight_whf->GetNbinsZ(),
-        //                                       0);
-        // TESTING!
-
         // weight analysis 
         const int rl_bin_weight_analysis = nbin_rl_nominal_unfolding - 2;
         TH1F* h_uncorr_whf_weight[3];
@@ -291,16 +274,15 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
         TH2D *h2_eec_eff    = new TH2D("h2_eec_eff"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
         TH2D *h2_eec_uncorrnobkg = new TH2D("h2_eec_uncorrnobkg", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
         
-        // apply_unfolded_weights(h3_rl_jetpt_weight_uncorr, h2_eec_uncorr, 1);
-        // apply_unfolded_weights(h3_rl_jetpt_weight_pur, h2_eec_pur, 1);
-        // apply_unfolded_weights(h3_rl_jetpt_weight_unf, h2_eec_unf, 1);
-        // apply_unfolded_weights(h3_rl_jetpt_weight_eff, h2_eec_eff, 1);
+        // apply_unfolded_weights_whf(h3_rl_jetpt_weight_uncorr, h2_eec_uncorr, 1);
+        // apply_unfolded_weights_whf(h3_rl_jetpt_weight_pur, h2_eec_pur, 1);
+        // apply_unfolded_weights_whf(h3_rl_jetpt_weight_unf, h2_eec_unf, 1);
+        // apply_unfolded_weights_whf(h3_rl_jetpt_weight_eff, h2_eec_eff, 1);
         
-        h2_eec_uncorr = (TH2D*) h3_rl_jetpt_weight_uncorr->Project3D("yx");
-        h2_eec_pur = (TH2D*) h3_rl_jetpt_weight_pur->Project3D("yx");
-        h2_eec_unf = (TH2D*) h3_rl_jetpt_weight_unf->Project3D("yx");
-        h2_eec_eff = (TH2D*) h3_rl_jetpt_weight_eff->Project3D("yx");
-
+        h2_eec_uncorr      = (TH2D*) h3_rl_jetpt_weight_uncorr->Project3D("yx");
+        h2_eec_pur         = (TH2D*) h3_rl_jetpt_weight_pur->Project3D("yx");
+        h2_eec_unf         = (TH2D*) h3_rl_jetpt_weight_unf->Project3D("yx");
+        h2_eec_eff         = (TH2D*) h3_rl_jetpt_weight_eff->Project3D("yx");
         h2_eec_uncorrnobkg = (TH2D*) h3_rl_jetpt_weight_uncorr_nobkgsub_whf->Project3D("yx");
 
         TH1F* hdata_eec_uncorr[ptbinsize]; 
@@ -317,12 +299,23 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 
                 hdata_eec_nobkg[bin] = new TH1F(Form("hdata_eec_nobkg%i",bin), "", nbin_rl_nominal_unfolding,unfolding_rl_nominal_binning);
                 
-                project_nominal_phase_space(h2_eec_uncorr, hdata_eec_uncorr[bin], bin + 1);
-                project_nominal_phase_space(h2_eec_pur, hdata_eec_pur[bin], bin + 1);
-                project_nominal_phase_space(h2_eec_unf, hdata_eec_unf[bin], bin + 1);
-                project_nominal_phase_space(h2_eec_eff, hdata_eec_eff[bin], bin + 1);
+                project_full_nominal_phase_space(h2_eec_uncorr, hdata_eec_uncorr[bin], bin + 1);
+                project_full_nominal_phase_space(h2_eec_pur, hdata_eec_pur[bin], bin + 1);
+                project_full_nominal_phase_space(h2_eec_unf, hdata_eec_unf[bin], bin + 1);
+                project_full_nominal_phase_space(h2_eec_eff, hdata_eec_eff[bin], bin + 1);
+                project_full_nominal_phase_space(h2_eec_uncorrnobkg, hdata_eec_nobkg[bin], bin + 1);
 
-                project_nominal_phase_space(h2_eec_uncorrnobkg, hdata_eec_nobkg[bin], bin + 1);
+                if (bin == ptbinsize - 1) {
+                        double xbins[] = {rl_absmin, rl_logmin, 0.029907, 0.0447214, 0.066874, 0.1, 0.149535, 0.33437, rl_logmax, rl_absmax};
+                        int n = sizeof(xbins)/sizeof(double) - 1;
+                        TH1D* hnew = (TH1D*) hdata_eec_eff[bin]->Rebin(n, "hnew", xbins);
+
+                        hnew->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
+
+                        file_write->cd();
+                        hnew->Write(Form("hdata_eec_rebin_eff%i",bin));
+                        gROOT->cd();
+                }
                 
                 hdata_eec_uncorr[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
                 hdata_eec_pur[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");

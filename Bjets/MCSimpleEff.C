@@ -52,7 +52,8 @@ void MCSimpleEff(bool do_ct_files = false, bool SubtractGS = false)
         TH3D *h3_denom_efficiency_rl_jetpt_weight_eqch  = new TH3D("denom_efficiency_rl_jetpt_weight_eqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         TH3D *h3_denom_efficiency_rl_jetpt_weight_neqch = new TH3D("denom_efficiency_rl_jetpt_weight_neqch", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
 
-        TH2D *h2_denom_efficiency_rl_jetpt = new TH2D("denom_efficiency_rl_jetpt", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D *h2_denom_efficiency_rl_jetpt  = new TH2D("denom_efficiency_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D *h2_denom_efficiency_rl_weight = new TH2D("denom_efficiency_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
         
         TH2D *h2_SVTag_eff_denom   = new TH2D("h2_SVTag_eff_denom","", ptHFbinsize, ptHF_binedges, customptbinsize, custompt_binedges);
         TH2D *h2_SVTag_eff_denom_z = new TH2D("h2_SVTag_eff_denom_z","", zbinsize, z_binedges, customptbinsize, custompt_binedges); 
@@ -221,6 +222,9 @@ void MCSimpleEff(bool do_ct_files = false, bool SubtractGS = false)
                                         h3_denom_efficiency_rl_jetpt_weight->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
 
                                         h2_denom_efficiency_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
+                                                
+                                        if (jet_pt > 20.)
+                                                h2_denom_efficiency_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
 
                                         if (chargeprod_info[vector_index] > 0)
                                                 h3_denom_efficiency_rl_jetpt_weight_eqch->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);

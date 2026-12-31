@@ -194,7 +194,7 @@ void draw_three_pads_eec(THStack* h_jetpt_0, THStack* h_jetpt_1, THStack* h_jetp
         lhcb_print->SetTextFont(133);
         lhcb_print->SetTextSize(size_latex_tag);
         
-        lhcb_print->DrawLatexNDC(0.52, 0.96, "LHCb, #it{pp} collisions, #sqrt{#it{s}} = 13 TeV, AK5 #it{b}-jets");
+        lhcb_print->DrawLatexNDC(0.52, 0.96, "LHCb PRELIMINARY, #it{pp} collisions, #sqrt{#it{s}} = 13 TeV, AK5 #it{b}-jets");
 
         // Draw
         pad1->cd();

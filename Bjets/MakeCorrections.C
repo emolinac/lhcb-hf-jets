@@ -89,6 +89,9 @@ void MakeCorrections(std::string variation = "nominal")
         TH3D *h3_denom_efficiency_rl_jetpt_weight_whf   = (TH3D*) file_eff->Get("denom_efficiency_rl_jetpt_weight_whf");
         TH3D *h3_denom_efficiency_rl_jetpt_weight_wohf  = (TH3D*) file_eff->Get("denom_efficiency_rl_jetpt_weight_wohf");
 
+        TH2D* h2_denom_efficiency_total_rl_jetpt  = (TH2D*) file_eff->Get("denom_efficiency_rl_jetpt");
+        TH2D* h2_denom_efficiency_total_rl_weight = (TH2D*) file_eff->Get("denom_efficiency_rl_weight");
+
         //    /////////////////// Mass Fit Parameters /////////////////////////////////
         TFile f_massfit((output_folder_massfits + namef_massfits_results_mcreco[variation]).c_str(), "READ");
         
@@ -220,22 +223,6 @@ void MakeCorrections(std::string variation = "nominal")
         TH3D* h3_efficiency_rl_jetpt_weight_whf   = new TH3D("h3_efficiency_rl_jetpt_weight_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_whf, weight_binning_whf);
         TH3D* h3_efficiency_rl_jetpt_weight_wohf  = new TH3D("h3_efficiency_rl_jetpt_weight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
         
-        TH2D* h2_num_efficiency_rl_jetpt   = new TH2D("h2_num_efficiency_rl_jetpt"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_efficiency_rl_jetpt = new TH2D("h2_denom_efficiency_rl_jetpt", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_efficiency_rl_jetpt       = new TH2D("h2_efficiency_rl_jetpt"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        
-        TH2D* h2_num_efficiency_rl_weight   = new TH2D("h2_num_efficiency_rl_weight"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-        TH2D* h2_denom_efficiency_rl_weight = new TH2D("h2_denom_efficiency_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-        TH2D* h2_efficiency_rl_weight       = new TH2D("h2_efficiency_rl_weight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-        
-        TH2D* h2_num_efficiency_rl_jetpt_whf   = new TH2D("h2_num_efficiency_rl_jetpt_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_efficiency_rl_jetpt_whf = new TH2D("h2_denom_efficiency_rl_jetpt_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_efficiency_rl_jetpt_whf       = new TH2D("h2_efficiency_rl_jetpt_whf"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-
-        TH2D* h2_num_efficiency_rl_jetpt_wohf   = new TH2D("h2_num_efficiency_rl_jetpt_wohf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_efficiency_rl_jetpt_wohf = new TH2D("h2_denom_efficiency_rl_jetpt_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_efficiency_rl_jetpt_wohf       = new TH2D("h2_efficiency_rl_jetpt_wohf"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        
         TH3D *h3_denom_efficiency_rl_jetpt_HFpt = new TH3D("h3_denom_efficiency_rl_jetpt_HFpt", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
         TH3D* h3_num_efficiency_rl_jetpt_HFpt   = new TH3D("h3_num_efficiency_rl_jetpt_HFpt"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
         TH3D* h3_efficiency_rl_jetpt_HFpt       = new TH3D("h3_efficiency_rl_jetpt_HFpt"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
@@ -243,6 +230,26 @@ void MakeCorrections(std::string variation = "nominal")
         TH3F *h_denom_efficiency_rl_jetptHFpt_weight = new TH3F("h_denom_efficiency_rl_jetptHFpt_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_jetpt_HFpt_1dim, jetpt_HFpt_1dim, nbin_weight, weight_binning);
         TH3F* h_num_efficiency_rl_jetptHFpt_weight   = new TH3F("h_num_efficiency_rl_jetptHFpt_weight"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_jetpt_HFpt_1dim, jetpt_HFpt_1dim, nbin_weight, weight_binning);
         TH3F* h_efficiency_rl_jetptHFpt_weight       = new TH3F("h_efficiency_rl_jetptHFpt_weight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_jetpt_HFpt_1dim, jetpt_HFpt_1dim, nbin_weight, weight_binning);
+
+        // 2D Efficiencies (only visualization)
+        TH2D* h2_num_efficiency_injet_rl_jetpt   = new TH2D("h2_num_efficiency_injet_rl_jetpt"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_efficiency_injet_rl_jetpt = new TH2D("h2_denom_efficiency_injet_rl_jetpt", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_efficiency_injet_rl_jetpt       = new TH2D("h2_efficiency_injet_rl_jetpt"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        
+        TH2D* h2_num_efficiency_injet_rl_weight   = new TH2D("h2_num_efficiency_injet_rl_weight"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        TH2D* h2_denom_efficiency_injet_rl_weight = new TH2D("h2_denom_efficiency_injet_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        TH2D* h2_efficiency_injet_rl_weight       = new TH2D("h2_efficiency_injet_rl_weight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        
+        TH2D* h2_num_efficiency_injet_rl_jetpt_whf   = new TH2D("h2_num_efficiency_injet_rl_jetpt_whf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_efficiency_injet_rl_jetpt_whf = new TH2D("h2_denom_efficiency_injet_rl_jetpt_whf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_efficiency_injet_rl_jetpt_whf       = new TH2D("h2_efficiency_injet_rl_jetpt_whf"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+
+        TH2D* h2_num_efficiency_injet_rl_jetpt_wohf   = new TH2D("h2_num_efficiency_injet_rl_jetpt_wohf"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_efficiency_injet_rl_jetpt_wohf = new TH2D("h2_denom_efficiency_injet_rl_jetpt_wohf", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_efficiency_injet_rl_jetpt_wohf       = new TH2D("h2_efficiency_injet_rl_jetpt_wohf"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        
+        TH2D* h2_efficiency_total_rl_jetpt  = new TH2D("h2_efficiency_total_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_efficiency_total_rl_weight = new TH2D("h2_efficiency_total_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
 
         // 3D Purities
         TH3D* h3_num_purity_rl_jetpt_weight     = new TH3D("h3_num_purity_rl_jetpt_weight"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
@@ -265,22 +272,6 @@ void MakeCorrections(std::string variation = "nominal")
         TH3D* h3_denom_purity_rl_jetpt_weight_wohf   = new TH3D("h3_denom_purity_rl_jetpt_weight_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
         TH3D* h3_purity_rl_jetpt_weight_wohf         = new TH3D("h3_purity_rl_jetpt_weight_wohf"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight_wohf, weight_binning_wohf);
         
-        TH2D* h2_num_purity_rl_jetpt   = new TH2D("h2_num_purity_rl_jetpt"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_purity_rl_jetpt = new TH2D("h2_denom_purity_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_purity_rl_jetpt       = new TH2D("h2_purity_rl_jetpt"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-
-        TH2D* h2_num_purity_rl_weight   = new TH2D("h2_num_purity_rl_weight"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-        TH2D* h2_denom_purity_rl_weight = new TH2D("h2_denom_purity_rl_weight" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-        TH2D* h2_purity_rl_weight       = new TH2D("h2_purity_rl_weight"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
-
-        TH2D* h2_num_purity_rl_jetpt_whf   = new TH2D("h2_num_purity_rl_jetpt_whf"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_purity_rl_jetpt_whf = new TH2D("h2_denom_purity_rl_jetpt_whf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_purity_rl_jetpt_whf       = new TH2D("h2_purity_rl_jetpt_whf"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-
-        TH2D* h2_num_purity_rl_jetpt_wohf   = new TH2D("h2_num_purity_rl_jetpt_wohf"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_denom_purity_rl_jetpt_wohf = new TH2D("h2_denom_purity_rl_jetpt_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-        TH2D* h2_purity_rl_jetpt_wohf       = new TH2D("h2_purity_rl_jetpt_wohf"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
-
         TH3D* h3_num_purity_rl_jetpt_HFpt     = new TH3D("h3_num_purity_rl_jetpt_HFpt"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
         TH3D* h3_denom_purity_rl_jetpt_HFpt   = new TH3D("h3_denom_purity_rl_jetpt_HFpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
         TH3D* h3_purity_rl_jetpt_HFpt         = new TH3D("h3_purity_rl_jetpt_HFpt"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, ptHFbinsize, ptHF_binedges);
@@ -289,6 +280,30 @@ void MakeCorrections(std::string variation = "nominal")
         TH3F* h_num_purity_rl_jetptHFpt_weight   = new TH3F("h_num_purity_rl_jetptHFpt_weight"  , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_jetpt_HFpt_1dim, jetpt_HFpt_1dim, nbin_weight, weight_binning);
         TH3F* h_purity_rl_jetptHFpt_weight       = new TH3F("h_purity_rl_jetptHFpt_weight"      , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_jetpt_HFpt_1dim, jetpt_HFpt_1dim, nbin_weight, weight_binning);
 
+        // 2D Purities (only visualization)
+        TH2D* h2_num_purity_injet_rl_jetpt   = new TH2D("h2_num_purity_injet_rl_jetpt"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_purity_injet_rl_jetpt = new TH2D("h2_denom_purity_injet_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_purity_injet_rl_jetpt       = new TH2D("h2_purity_injet_rl_jetpt"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+
+        TH2D* h2_num_purity_injet_rl_jetpt_whf   = new TH2D("h2_num_purity_injet_rl_jetpt_whf"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_purity_injet_rl_jetpt_whf = new TH2D("h2_denom_purity_injet_rl_jetpt_whf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_purity_injet_rl_jetpt_whf       = new TH2D("h2_purity_injet_rl_jetpt_whf"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+
+        TH2D* h2_num_purity_injet_rl_jetpt_wohf   = new TH2D("h2_num_purity_injet_rl_jetpt_wohf"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_denom_purity_injet_rl_jetpt_wohf = new TH2D("h2_denom_purity_injet_rl_jetpt_wohf" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_purity_injet_rl_jetpt_wohf       = new TH2D("h2_purity_injet_rl_jetpt_wohf"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+
+        TH2D* h2_num_purity_injet_rl_weight   = new TH2D("h2_num_purity_injet_rl_weight"   , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        TH2D* h2_denom_purity_injet_rl_weight = new TH2D("h2_denom_purity_injet_rl_weight" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        TH2D* h2_purity_injet_rl_weight       = new TH2D("h2_purity_injet_rl_weight"       , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+
+        TH2D* h2_purity_total_rl_jetpt  = new TH2D("h2_purity_total_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D* h2_purity_total_rl_weight = new TH2D("h2_purity_total_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+
+        // Total efficiency- and purity-related quantities (just for visualization purposes)
+        TH2D *h2_denom_purity_total_rl_jetpt  = new TH2D("h2_denom_purity_total_rl_jetpt" , "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges);
+        TH2D *h2_denom_purity_total_rl_weight = new TH2D("h2_denom_purity_total_rl_weight", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, nbin_weight, weight_binning);
+        
         // Prior-weighted observables
         TH3D *h3_rl_jetpt_weight_weighted = new TH3D("h3_rl_jetpt_weight_weighted", "", nbin_rl_nominal_unfolding, unfolding_rl_nominal_binning, ptbinsize, pt_binedges, nbin_weight, weight_binning);
         
@@ -484,12 +499,9 @@ void MakeCorrections(std::string variation = "nominal")
 
                         if (DoUnfoldPrior) {
                                 prior_rescale_jetpt = h1_jetpt_data2mc_ratio->GetBinContent(h1_jetpt_data2mc_ratio->FindBin(jet_pt));
-                                prior_rescale_HFpt_jetpt = h2_HFpt_jetpt_data2mc_ratio->GetBinContent(
-                                        h2_HFpt_jetpt_data2mc_ratio->FindBin(HF_pt, jet_pt)
-                                );
-                                prior_rescale_HFpt_eta_jetpt = h3_HFpt_eta_jetpt_data2mc_ratio->GetBinContent(
-                                        h3_HFpt_eta_jetpt_data2mc_ratio->FindBin(HF_pt, jet_rap, jet_pt)
-                                );
+                                prior_rescale_HFpt_jetpt = prior_rescale_jetpt;
+
+                                prior_rescale_HFpt_eta_jetpt = prior_rescale_jetpt;
                         }
 
                         h2_response_jetpt->Fill(jet_pt, tr_jet_pt, prior_rescale_jetpt);
@@ -520,10 +532,10 @@ void MakeCorrections(std::string variation = "nominal")
 
                                         h_num_efficiency_rl_jetptHFpt_weight->Fill(rl_info[vector_index], tr_jetptHFpt_mapped, weight_info[vector_index]);
 
-                                        h2_num_efficiency_rl_jetpt->Fill(rl_info[vector_index], tr_jet_pt);
+                                        h2_num_efficiency_injet_rl_jetpt->Fill(rl_info[vector_index], tr_jet_pt);
 
                                         if (tr_jet_pt > 20.)
-                                                h2_num_efficiency_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                                h2_num_efficiency_injet_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
 
                                         if (chargeprod_info[vector_index] > 0)
                                                 h3_num_efficiency_rl_jetpt_weight_eqch->Fill(rl_info[vector_index], tr_jet_pt, weight_info[vector_index]);
@@ -532,10 +544,10 @@ void MakeCorrections(std::string variation = "nominal")
 
                                         if (has_hf_info[vector_index] == 1) {
                                                 h3_num_efficiency_rl_jetpt_weight_whf->Fill(rl_info[vector_index], tr_jet_pt, weight_info[vector_index]);
-                                                h2_num_efficiency_rl_jetpt_whf->Fill(rl_info[vector_index], tr_jet_pt);
+                                                h2_num_efficiency_injet_rl_jetpt_whf->Fill(rl_info[vector_index], tr_jet_pt);
                                         } else if (has_hf_info[vector_index] == 0 ) {
                                                 h3_num_efficiency_rl_jetpt_weight_wohf->Fill(rl_info[vector_index], tr_jet_pt, weight_info[vector_index]);
-                                                h2_num_efficiency_rl_jetpt_wohf->Fill(rl_info[vector_index], tr_jet_pt);
+                                                h2_num_efficiency_injet_rl_jetpt_wohf->Fill(rl_info[vector_index], tr_jet_pt);
                                         }
                                 }
                         }
@@ -553,10 +565,10 @@ void MakeCorrections(std::string variation = "nominal")
                                 for(int vector_index = 0 ; vector_index < vector_size ; vector_index++) {
                                         h_denom_efficiency_rl_jetptHFpt_weight->Fill(rl_info[vector_index], tr_jetptHFpt_mapped, weight_info[vector_index]);
 
-                                        h2_denom_efficiency_rl_jetpt->Fill(rl_info[vector_index], tr_jet_pt);
+                                        h2_denom_efficiency_injet_rl_jetpt->Fill(rl_info[vector_index], tr_jet_pt);
 
                                         if (tr_jet_pt > 20.)
-                                                h2_denom_efficiency_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                                h2_denom_efficiency_injet_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
 
                                         if (chargeprod_info[vector_index] > 0)
                                                 h3_denom_efficiency_rl_jetpt_weight_eqch->Fill(rl_info[vector_index], tr_jet_pt, weight_info[vector_index]);
@@ -597,10 +609,10 @@ void MakeCorrections(std::string variation = "nominal")
 
                                                 h_num_purity_rl_jetptHFpt_weight->Fill(rl_info[vector_index], jetptHFpt_mapped, weight_info[vector_index]);
 
-                                                h2_num_purity_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
+                                                h2_num_purity_injet_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
 
                                                 if (jet_pt > 20)
-                                                        h2_num_purity_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                                        h2_num_purity_injet_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
 
                                                 response_npair->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index], 
                                                         truthmatched_rl_info[vector_index], tr_jet_pt, truthmatched_weight_info[vector_index], prior_rescale_rl_jetpt_weight);
@@ -628,7 +640,7 @@ void MakeCorrections(std::string variation = "nominal")
 
                                                 if (has_hf_info[vector_index] == 1) {
                                                         h3_num_purity_rl_jetpt_weight_whf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
-                                                        h2_num_purity_rl_jetpt_whf->Fill(rl_info[vector_index], jet_pt);
+                                                        h2_num_purity_injet_rl_jetpt_whf->Fill(rl_info[vector_index], jet_pt);
 
                                                         response_npair_whf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index], truthmatched_rl_info[vector_index], tr_jet_pt, truthmatched_weight_info[vector_index],prior_rescale_rl_jetpt_weight);
 
@@ -637,7 +649,7 @@ void MakeCorrections(std::string variation = "nominal")
 
                                                 } else if (has_hf_info[vector_index] == 0) {
                                                         h3_num_purity_rl_jetpt_weight_wohf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
-                                                        h2_num_purity_rl_jetpt_wohf->Fill(rl_info[vector_index], jet_pt);
+                                                        h2_num_purity_injet_rl_jetpt_wohf->Fill(rl_info[vector_index], jet_pt);
 
                                                         response_npair_wohf->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index], truthmatched_rl_info[vector_index], tr_jet_pt, truthmatched_weight_info[vector_index], prior_rescale_rl_jetpt_weight);
                                                         response_rl_wohf->Fill(rl_info[vector_index], truthmatched_rl_info[vector_index]);
@@ -649,10 +661,10 @@ void MakeCorrections(std::string variation = "nominal")
 
                                         h_denom_purity_rl_jetptHFpt_weight->Fill(rl_info[vector_index], jetptHFpt_mapped, weight_info[vector_index]);
 
-                                        h2_denom_purity_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
+                                        h2_denom_purity_injet_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
 
                                         if (jet_pt > 20)
-                                                h2_denom_purity_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
+                                                h2_denom_purity_injet_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
                                 }
                         }
 
@@ -679,6 +691,11 @@ void MakeCorrections(std::string variation = "nominal")
                                 for(int vector_index = 0 ; vector_index < vector_size ; vector_index++) {
 
                                         h3_denom_purity_rl_jetpt_weight->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
+
+                                        h2_denom_purity_total_rl_jetpt->Fill(rl_info[vector_index], jet_pt);
+                                                
+                                        if (jet_pt > 20.)
+                                                h2_denom_purity_total_rl_weight->Fill(rl_info[vector_index], weight_info[vector_index]);
 
                                         if (chargeprod_info[vector_index] > 0)
                                                 h3_denom_purity_rl_jetpt_weight_eqch->Fill(rl_info[vector_index], jet_pt, weight_info[vector_index]);
@@ -803,11 +820,14 @@ void MakeCorrections(std::string variation = "nominal")
         
         h_efficiency_rl_jetptHFpt_weight->Divide(h_num_efficiency_rl_jetptHFpt_weight, h_denom_efficiency_rl_jetptHFpt_weight, 1, 1, "B");
         
-        h2_efficiency_rl_weight->Divide(h2_num_efficiency_rl_weight, h2_denom_efficiency_rl_weight, 1, 1, "B");
-        h2_efficiency_rl_jetpt->Divide(h2_num_efficiency_rl_jetpt, h2_denom_efficiency_rl_jetpt, 1, 1, "B");
-        h2_efficiency_rl_jetpt_whf->Divide(h2_num_efficiency_rl_jetpt_whf, h2_denom_efficiency_rl_jetpt_whf, 1, 1, "B");
-        h2_efficiency_rl_jetpt_wohf->Divide(h2_num_efficiency_rl_jetpt_wohf, h2_denom_efficiency_rl_jetpt_wohf, 1, 1, "B");
+        h2_efficiency_injet_rl_weight->Divide(h2_num_efficiency_injet_rl_weight, h2_denom_efficiency_injet_rl_weight, 1, 1, "B");
+        h2_efficiency_injet_rl_jetpt->Divide(h2_num_efficiency_injet_rl_jetpt, h2_denom_efficiency_injet_rl_jetpt, 1, 1, "B");
+        h2_efficiency_injet_rl_jetpt_whf->Divide(h2_num_efficiency_injet_rl_jetpt_whf, h2_denom_efficiency_injet_rl_jetpt_whf, 1, 1, "B");
+        h2_efficiency_injet_rl_jetpt_wohf->Divide(h2_num_efficiency_injet_rl_jetpt_wohf, h2_denom_efficiency_injet_rl_jetpt_wohf, 1, 1, "B");
 
+        h2_efficiency_total_rl_weight->Divide(h2_denom_efficiency_injet_rl_weight, h2_denom_efficiency_total_rl_weight, 1, 1, "B");
+        h2_efficiency_total_rl_jetpt->Divide(h2_denom_efficiency_injet_rl_jetpt, h2_denom_efficiency_total_rl_jetpt, 1, 1, "B");
+        
         h3_purity_rl_jetpt_weight->Divide(h3_num_purity_rl_jetpt_weight, h3_denom_purity_rl_jetpt_weight, 1, 1, "B");
         h3_purity_rl_jetpt_weight_eqch->Divide(h3_num_purity_rl_jetpt_weight_eqch, h3_denom_purity_rl_jetpt_weight_eqch, 1, 1, "B");
         h3_purity_rl_jetpt_weight_neqch->Divide(h3_num_purity_rl_jetpt_weight_neqch, h3_denom_purity_rl_jetpt_weight_neqch, 1, 1, "B");
@@ -818,11 +838,14 @@ void MakeCorrections(std::string variation = "nominal")
 
         h_purity_rl_jetptHFpt_weight->Divide(h_num_purity_rl_jetptHFpt_weight, h_denom_purity_rl_jetptHFpt_weight, 1, 1, "B");
         
-        h2_purity_rl_weight->Divide(h2_num_purity_rl_weight, h2_denom_purity_rl_weight, 1, 1, "B");
-        h2_purity_rl_jetpt->Divide(h2_num_purity_rl_jetpt, h2_denom_purity_rl_jetpt, 1, 1, "B");
-        h2_purity_rl_jetpt_whf->Divide(h2_num_purity_rl_jetpt_whf, h2_denom_purity_rl_jetpt_whf, 1, 1, "B");
-        h2_purity_rl_jetpt_wohf->Divide(h2_num_purity_rl_jetpt_wohf, h2_denom_purity_rl_jetpt_wohf, 1, 1, "B");
+        h2_purity_injet_rl_weight->Divide(h2_num_purity_injet_rl_weight, h2_denom_purity_injet_rl_weight, 1, 1, "B");
+        h2_purity_injet_rl_jetpt->Divide(h2_num_purity_injet_rl_jetpt, h2_denom_purity_injet_rl_jetpt, 1, 1, "B");
+        h2_purity_injet_rl_jetpt_whf->Divide(h2_num_purity_injet_rl_jetpt_whf, h2_denom_purity_injet_rl_jetpt_whf, 1, 1, "B");
+        h2_purity_injet_rl_jetpt_wohf->Divide(h2_num_purity_injet_rl_jetpt_wohf, h2_denom_purity_injet_rl_jetpt_wohf, 1, 1, "B");
                
+        h2_purity_total_rl_weight->Divide(h2_denom_purity_injet_rl_weight, h2_denom_purity_total_rl_weight, 1, 1, "B");
+        h2_purity_total_rl_jetpt->Divide(h2_denom_purity_injet_rl_jetpt, h2_denom_purity_total_rl_jetpt, 1, 1, "B");
+        
         h3_efficiency_HFptetajetpt->Write("efficiency_HFptetajetpt");
         h3_purity_HFptetajetpt->Write("purity_HFptetajetpt");
         
@@ -835,10 +858,10 @@ void MakeCorrections(std::string variation = "nominal")
         h1_efficiency_jetpt->Write("efficiency_jetpt");
         h1_purity_jetpt->Write("purity_jetpt");
         
-        h2_efficiency_rl_weight->Write("efficiency_rl_weight");
-        h2_efficiency_rl_jetpt->Write("efficiency_rl_jetpt");
-        h2_efficiency_rl_jetpt_whf->Write("efficiency_rl_jetpt_whf");
-        h2_efficiency_rl_jetpt_wohf->Write("efficiency_rl_jetpt_wohf");
+        h2_efficiency_injet_rl_weight->Write("efficiency_injet_rl_weight");
+        h2_efficiency_injet_rl_jetpt->Write("efficiency_injet_rl_jetpt");
+        h2_efficiency_injet_rl_jetpt_whf->Write("efficiency_injet_rl_jetpt_whf");
+        h2_efficiency_injet_rl_jetpt_wohf->Write("efficiency_injet_rl_jetpt_wohf");
 
         h3_efficiency_rl_jetpt_weight->Write("efficiency_rl_jetpt_weight");
         h3_efficiency_rl_jetpt_weight_whf->Write("efficiency_rl_jetpt_weight_whf");
@@ -850,16 +873,21 @@ void MakeCorrections(std::string variation = "nominal")
 
         h_efficiency_rl_jetptHFpt_weight->Write("efficiency_rl_jetptHFpt_weight");
         
-        h2_purity_rl_weight->Write("purity_rl_weight");
-        h2_purity_rl_jetpt->Write("purity_rl_jetpt");
-        h2_purity_rl_jetpt_whf->Write("purity_rl_jetpt_whf");
-        h2_purity_rl_jetpt_wohf->Write("purity_rl_jetpt_wohf");
+        h2_purity_injet_rl_weight->Write("purity_injet_rl_weight");
+        h2_purity_injet_rl_jetpt->Write("purity_injet_rl_jetpt");
+        h2_purity_injet_rl_jetpt_whf->Write("purity_injet_rl_jetpt_whf");
+        h2_purity_injet_rl_jetpt_wohf->Write("purity_injet_rl_jetpt_wohf");
 
         h3_purity_rl_jetpt_weight->Write("purity_rl_jetpt_weight");
         h3_purity_rl_jetpt_weight_whf->Write("purity_rl_jetpt_weight_whf");
         h3_purity_rl_jetpt_weight_wohf->Write("purity_rl_jetpt_weight_wohf");
         h3_purity_rl_jetpt_weight_eqch->Write("purity_rl_jetpt_weight_eqch");
         h3_purity_rl_jetpt_weight_neqch->Write("purity_rl_jetpt_weight_neqch");    
+
+        h2_efficiency_total_rl_weight->Write("efficiency_total_rl_weight");
+        h2_efficiency_total_rl_jetpt->Write("efficiency_total_rl_jetpt");
+        h2_purity_total_rl_weight->Write("purity_total_rl_weight");
+        h2_purity_total_rl_jetpt->Write("purity_total_rl_jetpt");
         
         h3_purity_rl_jetpt_HFpt->Write("purity_rl_jetpt_HFpt");
 

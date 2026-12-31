@@ -64,6 +64,9 @@ void apply_unfolded_weights(TH3* h_rl_jetpt_weight, TH2* h_rl_jetpt, bool use_ce
                         for (int k = 1 ; k <= h_rl_jetpt_weight->GetNbinsZ() ; k++) {
                                 double weight = (use_centroids) ? weight_centroids[k-1] : h_rl_jetpt_weight->GetZaxis()->GetBinCenter(k);
 
+                                if (h_rl_jetpt_weight->GetBinContent(i,j,k) < 0)
+                                        std::cout<<"Bin "<<i<<","<<j<<","<<k<<" is negative "<<h_rl_jetpt_weight->GetBinContent(i,j,k)<<std::endl;
+
                                 weighted_content += h_rl_jetpt_weight->GetBinContent(i,j,k)*weight;
                                 weighted_content_err += pow(weight*h_rl_jetpt_weight->GetBinError(i,j,k),2);
                         }
@@ -172,6 +175,14 @@ void project_nominal_phase_space(TH2D* h_2d, TH1F* h_1d, int nominal_jet_pt_bin)
                         h_1d->SetBinError(i, 0);
                         continue;
                 }
+                h_1d->SetBinContent(i, h_2d->GetBinContent(i, nominal_jet_pt_bin));
+                h_1d->SetBinError(i, h_2d->GetBinError(i, nominal_jet_pt_bin));
+        }
+}
+
+void project_full_nominal_phase_space(TH2D* h_2d, TH1F* h_1d, int nominal_jet_pt_bin)
+{
+        for (int i = 1 ; i <= h_1d->GetNbinsX(); i++) {
                 h_1d->SetBinContent(i, h_2d->GetBinContent(i, nominal_jet_pt_bin));
                 h_1d->SetBinError(i, h_2d->GetBinError(i, nominal_jet_pt_bin));
         }
