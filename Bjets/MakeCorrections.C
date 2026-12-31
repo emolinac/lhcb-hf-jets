@@ -521,6 +521,8 @@ void MakeCorrections(std::string variation = "nominal")
                                 float *weight_info     = truthmatched_pair_weight->data();
                                 float *chargeprod_info = pair_chargeprod->data();
                                 float *has_hf_info     = truthmatched_pair_has_hf->data();
+
+                                float *rl_reco_info    = pair_rl->data();
                                 
                                 for(int vector_index = 0 ; vector_index < vector_size ; vector_index++) {
                                         if (rl_info[vector_index] == -999)

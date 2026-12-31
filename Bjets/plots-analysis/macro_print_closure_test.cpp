@@ -59,7 +59,7 @@ void macro_print_closure_test()
         gStyle->SetLegendTextSize(size_legend_text);
         gStyle->SetEndErrorSize(10);
 
-        TFile *f = new TFile((output_folder + "bjets_closuretest_eec_weightbinning.root").c_str());
+        TFile *f = new TFile((output_folder + "bjets_closuretest_eec.root").c_str());
 
         TH1F* h_ct[ptbinsize];
         TLatex* lhcbprint = new TLatex();

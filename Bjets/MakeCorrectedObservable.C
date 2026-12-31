@@ -305,18 +305,6 @@ void MakeCorrectedObservable(int niter_njet = 4, int niter_npair = 4, std::strin
                 project_full_nominal_phase_space(h2_eec_eff, hdata_eec_eff[bin], bin + 1);
                 project_full_nominal_phase_space(h2_eec_uncorrnobkg, hdata_eec_nobkg[bin], bin + 1);
 
-                if (bin == ptbinsize - 1) {
-                        double xbins[] = {rl_absmin, rl_logmin, 0.029907, 0.0447214, 0.066874, 0.1, 0.149535, 0.33437, rl_logmax, rl_absmax};
-                        int n = sizeof(xbins)/sizeof(double) - 1;
-                        TH1D* hnew = (TH1D*) hdata_eec_eff[bin]->Rebin(n, "hnew", xbins);
-
-                        hnew->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
-
-                        file_write->cd();
-                        hnew->Write(Form("hdata_eec_rebin_eff%i",bin));
-                        gROOT->cd();
-                }
-                
                 hdata_eec_uncorr[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
                 hdata_eec_pur[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
                 hdata_eec_unf[bin]->Scale(1./h1_jetpt_data->GetBinContent(bin + 1),"width");
